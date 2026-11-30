@@ -1,0 +1,3550 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16233f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="English Study">
+<meta name="description" content="회의 대본으로 만드는 누적 영어 학습 노트 — 단어장·플래시카드·퀴즈·쉐도잉·롤플레이">
+<title>English Study · 누적 영어 학습</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316233f'/%3E%3Ctext x='32' y='43' font-family='Helvetica,Arial' font-size='26' font-weight='bold' fill='%23d8b970' text-anchor='middle'%3EES%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --navy:#16233f;
+    --navy-2:#23375f;
+    --navy-3:#2f4674;
+    --gold:#b8934a;
+    --gold-2:#d8b970;
+    --gold-soft:#f4ead4;
+    --bg:#f5f2ea;
+    --bg-2:#efeade;
+    --card:#ffffff;
+    --ink:#1d2330;
+    --ink-2:#3c4453;
+    --muted:#6f768a;
+    --line:#e7e1d4;
+    --line-2:#d9d2c2;
+    --ok:#2f7d5c;
+    --ok-soft:#e6f2ec;
+    --warn:#a86a12;
+    --warn-soft:#fbf0dc;
+    --bad:#ab3b31;
+    --bad-soft:#fbeae8;
+    --blue-soft:#e8eef8;
+    --radius:18px;
+    --shadow:0 6px 20px rgba(24,35,63,.07);
+    --shadow-2:0 10px 30px rgba(24,35,63,.12);
+    --tabbar-h:66px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1200px 420px at 50% -180px, #ffffff 0%, rgba(255,255,255,0) 70%),
+      linear-gradient(180deg,#f8f5ee 0%, var(--bg) 45%, var(--bg-2) 100%);
+    color:var(--ink);
+    font-size:15px;
+    line-height:1.5;
+    min-height:100vh;
+    padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 8px);
+    overscroll-behavior-y:none;
+  }
+  button{font-family:inherit;font-size:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+  input,textarea,select{font-family:inherit;font-size:16px;color:var(--ink)}
+  a{color:var(--navy-3)}
+  h1,h2,h3,h4,p{margin:0}
+  ul{margin:0;padding:0;list-style:none}
+  [hidden]{display:none !important}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    background:linear-gradient(150deg,var(--navy) 0%, #1d2c4c 60%, #24395f 100%);
+    color:#fff;
+    padding:calc(env(safe-area-inset-top) + 12px) 18px 13px;
+    border-bottom:1px solid rgba(216,185,112,.35);
+    box-shadow:0 4px 18px rgba(16,24,45,.18);
+  }
+  .topbar-inner{display:flex;align-items:center;gap:11px;max-width:720px;margin:0 auto}
+  .logo{
+    width:36px;height:36px;border-radius:11px;flex:0 0 auto;
+    background:linear-gradient(150deg,var(--gold-2),#b8934a);
+    color:#1a2440;font-weight:800;font-size:13px;letter-spacing:.4px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);
+  }
+  .brand-title{font-size:15px;font-weight:700;letter-spacing:.2px}
+  .brand-sub{font-size:11.5px;color:#c9d2e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58vw}
+  .brand-txt{min-width:0;flex:1 1 auto}
+  .streak-badge{
+    flex:0 0 auto;font-size:11.5px;font-weight:700;color:#f3e3bd;
+    background:rgba(255,255,255,.10);border:1px solid rgba(216,185,112,.4);
+    padding:6px 10px;border-radius:999px;white-space:nowrap;
+  }
+
+  /* ---------- layout ---------- */
+  .main{max-width:720px;margin:0 auto;padding:14px 14px 8px}
+  .view{animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);margin-bottom:12px;
+  }
+  .card.flat{box-shadow:none}
+  .card.navy{background:linear-gradient(150deg,#1a2b4d,#22375e 70%,#2a4270);border-color:#2b3f66;color:#fff}
+  .card.navy .muted{color:#bcc7dd}
+  .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 4px 9px}
+  .section-head h2{font-size:15.5px;font-weight:800;color:var(--navy);letter-spacing:.1px}
+  .section-head .side{font-size:12px;color:var(--muted)}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+  .tiny{font-size:11.5px}
+  .row{display:flex;align-items:center;gap:10px}
+  .row.between{justify-content:space-between}
+  .row.wrap{flex-wrap:wrap}
+  .grow{flex:1 1 auto;min-width:0}
+  .stack>*+*{margin-top:10px}
+  .center{text-align:center}
+  .mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+  .mb0{margin-bottom:0}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    padding:12px 16px;border-radius:13px;font-weight:700;font-size:14.5px;
+    background:#fff;border:1px solid var(--line-2);color:var(--navy);
+    transition:transform .08s ease, background .15s ease;white-space:nowrap;
+  }
+  .btn:active{transform:scale(.975)}
+  .btn.primary{background:linear-gradient(160deg,var(--navy-2),var(--navy));color:#fff;border-color:var(--navy)}
+  .btn.gold{background:linear-gradient(160deg,var(--gold-2),var(--gold));color:#25203a;border-color:#ad8b45}
+  .btn.ghost{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.35);color:#fff}
+  .btn.soft{background:var(--blue-soft);border-color:#d2deef;color:var(--navy-3)}
+  .btn.ok{background:var(--ok-soft);border-color:#bfdccd;color:var(--ok)}
+  .btn.warn{background:var(--warn-soft);border-color:#e8d3ab;color:var(--warn)}
+  .btn.danger{background:var(--bad-soft);border-color:#eecac5;color:var(--bad)}
+  .btn.block{display:flex;width:100%}
+  .btn.sm{padding:8px 12px;border-radius:10px;font-size:13px}
+  .btn.xs{padding:6px 10px;border-radius:9px;font-size:12px;font-weight:600}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .btn-icon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:15px}
+
+  /* ---------- chips / segmented ---------- */
+  .chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;padding:8px 13px;border-radius:999px;background:#fff;
+    border:1px solid var(--line-2);color:var(--ink-2);font-size:13px;font-weight:600;
+  }
+  .chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip .cnt{font-size:11px;opacity:.75;margin-left:3px}
+  .seg{display:flex;gap:4px;background:#ece7da;border-radius:14px;padding:4px;margin-bottom:12px}
+  .seg button{flex:1 1 0;padding:10px 6px;border-radius:11px;font-size:13.5px;font-weight:700;color:#5c6477}
+  .seg button.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px rgba(24,35,63,.10)}
+  .seg.seg4 button{font-size:12px;padding:10px 2px;letter-spacing:-.2px;white-space:nowrap}
+
+  /* ---------- progress ---------- */
+  .bar{height:9px;border-radius:99px;background:#ece6d8;overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--navy-3),var(--gold));transition:width .35s ease}
+  .bar.gold>i{background:linear-gradient(90deg,var(--gold-2),var(--gold))}
+  .bar.thin{height:6px}
+  .card.navy .bar{background:rgba(255,255,255,.16)}
+
+  /* ---------- badges ---------- */
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1.6}
+  .badge.new{background:#eef0f4;color:#5b6478}
+  .badge.learning{background:var(--warn-soft);color:var(--warn)}
+  .badge.mastered{background:var(--ok-soft);color:var(--ok)}
+  .badge.gold{background:var(--gold-soft);color:#7b5f21}
+  .badge.stage{background:var(--blue-soft);color:var(--navy-3)}
+
+  /* ---------- flashcard ---------- */
+  .flash-wrap{perspective:1200px}
+  .flash{
+    position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;
+    padding:22px 18px;min-height:268px;display:flex;flex-direction:column;
+    box-shadow:var(--shadow-2);cursor:pointer;
+    transition:transform .18s ease;
+  }
+  .flash:active{transform:scale(.995)}
+  .flash .fc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .fc-term{font-size:30px;font-weight:800;letter-spacing:-.4px;color:var(--navy);line-height:1.25;word-break:break-word}
+  .fc-pos{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .fc-hint{margin-top:auto;text-align:center;font-size:12px;color:#9aa0ae;padding-top:16px}
+  .fc-back{display:none}
+  .flash.flipped .fc-front{display:none}
+  .flash.flipped .fc-back{display:block}
+  .fc-meaning{font-size:21px;font-weight:800;color:var(--navy);line-height:1.35}
+  .fc-ex{margin-top:14px;padding:12px 13px;border-radius:12px;background:#faf7ef;border:1px solid #efe7d4}
+  .fc-ex .en{font-size:15px;font-weight:600;color:var(--ink);line-height:1.5}
+  .fc-ex .ko{font-size:13px;color:var(--muted);margin-top:5px}
+  .fc-note{margin-top:10px;font-size:12.5px;color:#7a6a45;background:var(--gold-soft);border-radius:10px;padding:9px 11px;line-height:1.55}
+  .fc-actions{display:flex;gap:8px;margin-top:12px}
+  .fc-actions .btn{flex:1 1 0}
+
+  /* ---------- quiz ---------- */
+  .quiz-q{font-size:26px;font-weight:800;color:var(--navy);line-height:1.3;word-break:break-word}
+  .q-options{display:grid;gap:9px;margin-top:14px}
+  .q-opt{
+    text-align:left;padding:14px 15px;border-radius:14px;border:1.5px solid var(--line);
+    background:#fff;font-size:14.5px;font-weight:600;color:var(--ink-2);line-height:1.45;
+    display:flex;gap:10px;align-items:flex-start;
+  }
+  .q-opt .num{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:#f1ede4;color:#6b6455;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .q-opt.correct{border-color:#a9d3c0;background:var(--ok-soft);color:#226249}
+  .q-opt.correct .num{background:#cbe7d8;color:#226249}
+  .q-opt.wrong{border-color:#e9beb8;background:var(--bad-soft);color:#8f2f26}
+  .q-opt.wrong .num{background:#f4d3ce;color:#8f2f26}
+  .q-opt.dim{opacity:.55}
+  .feedback{margin-top:12px;padding:12px 13px;border-radius:12px;font-size:13.5px;line-height:1.55}
+  .feedback.ok{background:var(--ok-soft);color:#226249;border:1px solid #c6e0d3}
+  .feedback.bad{background:var(--bad-soft);color:#8f2f26;border:1px solid #eec9c3}
+
+  /* ---------- typing practice (한글 → 영어) ---------- */
+  .typing-ko{font-size:24px;font-weight:800;color:var(--navy);line-height:1.42;letter-spacing:-.3px;word-break:keep-all}
+  .type-input{min-height:76px;font-size:17px;line-height:1.5;letter-spacing:.1px}
+  .type-hint{margin-top:10px;padding:9px 11px;border-radius:11px;background:var(--gold-soft);border:1px solid #efe2c6;color:#7b5f21;font-size:13.5px;font-weight:700;letter-spacing:.5px;word-break:break-word}
+  .score-big{font-size:46px;font-weight:800;line-height:1.05;letter-spacing:-1px}
+  .score-big .pctmark{font-size:21px;font-weight:800;margin-left:5px;letter-spacing:0;vertical-align:6px}
+  .answer-box{margin-top:13px;padding:13px;border-radius:13px;background:#faf7ef;border:1px solid #efe7d4}
+  .answer-en{font-size:18px;font-weight:700;line-height:1.6;color:var(--navy);margin-top:5px;word-break:break-word}
+  .answer-en .tw{padding:0 1px;border-radius:4px}
+  .answer-en .tw.ok{color:var(--ok);background:rgba(47,125,92,.09)}
+  .answer-en .tw.near{color:var(--warn);background:rgba(168,106,18,.12);text-decoration:underline dotted}
+  .answer-en .tw.miss{color:var(--bad);background:var(--bad-soft);text-decoration:line-through}
+  .type-note{font-size:12.5px;color:var(--ink-2);line-height:1.65;margin-top:9px;word-break:break-word}
+  .type-note b{color:var(--navy)}
+  .type-note .tiny{margin-top:2px}
+
+  /* ---------- list rows ---------- */
+  .list-row{display:flex;gap:11px;align-items:flex-start;padding:12px 2px;border-bottom:1px solid #f0ece2}
+  .list-row:last-child{border-bottom:0}
+  .list-row .term{font-size:15.5px;font-weight:700;color:var(--navy);word-break:break-word}
+  .list-row .mean{font-size:13px;color:var(--ink-2);margin-top:2px;line-height:1.45}
+  .list-row .meta{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .fav-btn{font-size:17px;line-height:1;padding:2px 4px;color:#c9c2b2}
+  .fav-btn.on{color:#e0a92e}
+
+  /* ---------- speaking ---------- */
+  .speak-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-bottom:12px}
+  .speak-en{font-size:19px;font-weight:700;line-height:1.45;color:var(--navy);letter-spacing:-.1px}
+  .speak-ko{font-size:13.5px;color:var(--muted);margin-top:7px;line-height:1.55}
+  .speak-tip{font-size:12.5px;color:#7a6a45;background:var(--gold-soft);border-radius:10px;padding:9px 11px;margin-top:11px;line-height:1.55}
+  .tool-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+  .rec-box{margin-top:12px;padding:12px;border-radius:13px;background:#f8f6f0;border:1px dashed var(--line-2)}
+  .rec-status{display:block;font-size:12.5px;color:var(--muted);min-height:0;margin-top:5px;line-height:1.5;word-break:keep-all}
+  .rec-status.rec{color:var(--bad);font-weight:700}
+  .rec-status.ok{color:var(--ok)}
+  audio{width:100%;margin-top:8px;height:36px}
+  .stt-out{margin-top:8px;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;line-height:1.5}
+  .match{font-weight:800;color:var(--navy)}
+  .steps{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .steps .n{font-size:12.5px;color:var(--muted);font-weight:600}
+  details{border-radius:12px;background:#fff;border:1px solid var(--line);padding:0;margin-top:10px;overflow:hidden}
+  details>summary{list-style:none;padding:11px 13px;font-size:13px;font-weight:700;color:var(--navy-3);cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+  details>summary::-webkit-details-marker{display:none}
+  details>summary::after{content:"▾";font-size:11px;color:var(--muted)}
+  details[open]>summary::after{content:"▴"}
+  details .det-body{padding:0 13px 13px;font-size:13.5px;line-height:1.6}
+  .kw{display:inline-block;background:var(--blue-soft);color:var(--navy-3);border-radius:7px;padding:3px 8px;font-size:12px;font-weight:700;margin:3px 4px 0 0}
+
+  /* ---------- lessons ---------- */
+  .lesson-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .lesson-card.active{border-color:#cbb887;box-shadow:0 0 0 2px rgba(216,185,112,.25)}
+  .lesson-title{font-size:15px;font-weight:800;color:var(--navy);line-height:1.35}
+  .lesson-sub{font-size:12px;color:var(--muted);margin-top:3px}
+
+  /* ---------- forms ---------- */
+  label.field{display:block;margin-top:12px}
+  label.field>span{display:block;font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px}
+  input[type=text],input[type=date],textarea,select{
+    width:100%;padding:12px 13px;border-radius:12px;border:1.5px solid var(--line-2);
+    background:#fff;font-size:16px;line-height:1.45;outline:none;appearance:none;
+  }
+  textarea{min-height:120px;resize:vertical}
+  input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,147,74,.15)}
+  select{background-image:linear-gradient(45deg,transparent 50%,#6f768a 50%),linear-gradient(135deg,#6f768a 50%,transparent 50%);background-position:calc(100% - 18px) 20px,calc(100% - 13px) 20px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:36px}
+  .preview-item{border:1px solid var(--line);border-radius:13px;padding:11px;margin-top:9px;background:#fff}
+  .preview-item .term{font-weight:800;color:var(--navy);font-size:14.5px}
+  .preview-item input{margin-top:7px;padding:9px 11px;font-size:14px}
+  .notice{font-size:12.5px;line-height:1.6;border-radius:12px;padding:11px 13px;background:var(--blue-soft);color:#2e4160;border:1px solid #d5e0f0}
+  .notice.warn{background:var(--warn-soft);color:#7a4d0c;border-color:#ecd7b0}
+  .notice.ok{background:var(--ok-soft);color:#226249;border-color:#c6e0d3}
+
+  /* ---------- tabbar ---------- */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    display:flex;justify-content:space-around;align-items:stretch;
+    padding:6px 6px calc(env(safe-area-inset-bottom) + 4px);
+    background:rgba(255,255,255,.94);backdrop-filter:saturate(180%) blur(14px);
+    border-top:1px solid var(--line);
+    box-shadow:0 -4px 20px rgba(24,35,63,.06);
+  }
+  .tab{
+    flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    padding:6px 2px;border-radius:12px;color:#8b90a0;font-size:11px;font-weight:700;
+  }
+  .tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tab.active{color:var(--navy)}
+  .tab.active .tab-dot{opacity:1}
+  .tab-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);opacity:0;margin-top:1px}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px);
+    transform:translate(-50%,14px);z-index:90;max-width:88vw;
+    background:rgba(22,35,63,.96);color:#fff;font-size:13.5px;font-weight:600;
+    padding:11px 16px;border-radius:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);
+    opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;text-align:center;
+    line-height:1.45;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- stat tiles ---------- */
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .tile{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px 10px;text-align:center;box-shadow:var(--shadow)}
+  .tile .v{font-size:20px;font-weight:800;color:var(--navy);line-height:1.2}
+  .tile .k{font-size:11px;color:var(--muted);margin-top:2px;font-weight:600}
+  .tile .v small{font-size:11px;color:var(--muted);font-weight:700}
+
+  .empty{text-align:center;padding:26px 14px;color:var(--muted);font-size:13.5px;line-height:1.6}
+  .empty .em{font-size:26px;display:block;margin-bottom:8px}
+  .divider{height:1px;background:var(--line);margin:14px 0}
+  .scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .nowrap{white-space:nowrap}
+  @media (min-width:560px){
+    .tiles{gap:12px}
+    .fc-term{font-size:34px}
+  }
+
+  /* ---------- lock screen ---------- */
+  #appRoot[hidden]{display:none!important}
+  .lock-wrap{
+    position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+    padding:24px 20px calc(env(safe-area-inset-bottom) + 24px);
+    background:
+      radial-gradient(1200px 420px at 50% -180px, #ffffff 0%, rgba(255,255,255,0) 70%),
+      linear-gradient(180deg,#f8f5ee 0%, var(--bg) 45%, var(--bg-2) 100%);
+  }
+  .lock-card{
+    width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);
+    border-radius:22px;box-shadow:var(--shadow-2);padding:26px 22px 20px;text-align:center;
+  }
+  .lock-logo{
+    width:54px;height:54px;border-radius:16px;margin:0 auto 14px;
+    background:linear-gradient(150deg,var(--gold-2),#b8934a);color:#1a2440;
+    font-weight:800;font-size:19px;letter-spacing:.4px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);
+  }
+  .lock-title{font-size:17px;font-weight:800;color:var(--navy);letter-spacing:-.2px}
+  .lock-sub{font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:7px}
+  .lock-field{position:relative;margin-top:18px}
+  .lock-field input{
+    width:100%;padding:13px 48px 13px 14px;border:1px solid var(--line-2);
+    border-radius:14px;background:#fbf9f4;font-size:16px;
+  }
+  .lock-eye{
+    position:absolute;right:5px;top:50%;transform:translateY(-50%);
+    width:38px;height:38px;border-radius:10px;font-size:16px;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .lock-eye:active{background:var(--bg-2)}
+  .lock-btn{
+    width:100%;margin-top:12px;padding:13px;border-radius:14px;
+    background:var(--navy);color:#fff;font-weight:800;font-size:15px;
+    box-shadow:0 6px 16px rgba(22,35,63,.18);
+  }
+  .lock-btn:active{background:var(--navy-2)}
+  .lock-btn[disabled]{opacity:.6}
+  .lock-keep{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    margin-top:14px;font-size:13px;color:var(--ink-2);font-weight:600;
+  }
+  .lock-keep input{width:17px;height:17px;margin:0;accent-color:var(--navy)}
+  .lock-err{
+    display:none;margin-top:11px;font-size:13px;font-weight:700;color:var(--bad);
+    background:var(--bad-soft);border:1px solid #f0cfcb;border-radius:11px;padding:9px 11px;
+  }
+  .lock-err.show{display:block}
+  .lock-foot{margin-top:16px;font-size:11px;color:var(--muted);letter-spacing:.2px}
+  .lock-now{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;padding:6px 9px;border-radius:10px;
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);
+    color:#f2f5fb;font-size:11px;font-weight:700;white-space:nowrap;
+  }
+  .lock-now:active{background:rgba(255,255,255,.2)}
+</style>
+</head>
+<body>
+<div class="lock-wrap" id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-logo">ES</div>
+    <h1 class="lock-title">🔒 English Study 잠금 해제</h1>
+    <p class="lock-sub">레슨 데이터는 암호화되어 저장되어 있습니다.<br>비밀번호를 입력하면 이 기기에서만 복호화됩니다.</p>
+    <form id="lockForm" novalidate>
+      <div class="lock-field">
+        <input type="password" id="lockPw" placeholder="비밀번호" autocomplete="current-password"
+               autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="비밀번호" enterkeyhint="go">
+        <button type="button" class="lock-eye" id="lockEye" aria-label="비밀번호 보기">👁️</button>
+      </div>
+      <button type="submit" class="lock-btn" id="lockUnlock">잠금 해제</button>
+      <label class="lock-keep" for="lockKeep"><input type="checkbox" id="lockKeep" checked> 이 기기에서 잠금 유지</label>
+      <div class="lock-err" id="lockErr" role="alert"></div>
+    </form>
+    <p class="lock-foot">AES-256-GCM · PBKDF2-SHA256 250,000회</p>
+  </div>
+</div>
+<div id="appRoot" hidden>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">ES</div>
+    <div class="brand-txt">
+      <div class="brand-title">English Study</div>
+      <div class="brand-sub" id="topbarSub">누적 영어 학습</div>
+    </div>
+    <div class="streak-badge" id="streakBadge">🔥 0일</div>
+    <button type="button" class="lock-now" id="lockNowBtn" aria-label="잠금">🔒 잠금</button>
+  </div>
+</div>
+
+<main class="main">
+  <section class="view" id="view-home"></section>
+  <section class="view" id="view-words" hidden></section>
+  <section class="view" id="view-speaking" hidden></section>
+  <section class="view" id="view-lessons" hidden></section>
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button class="tab active" data-tab="home" aria-label="홈">
+    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/></svg>
+    <span>홈</span><span class="tab-dot"></span>
+  </button>
+  <button class="tab" data-tab="words" aria-label="단어">
+    <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 17h15"/><path d="M9 7.5h6"/></svg>
+    <span>단어</span><span class="tab-dot"></span>
+  </button>
+  <button class="tab" data-tab="speaking" aria-label="스피킹">
+    <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/></svg>
+    <span>스피킹</span><span class="tab-dot"></span>
+  </button>
+  <button class="tab" data-tab="lessons" aria-label="레슨과 설정">
+    <svg viewBox="0 0 24 24"><path d="M4 6.5 12 3l8 3.5-8 3.5z"/><path d="M4 11.5 12 15l8-3.5"/><path d="M4 16.5 12 20l8-3.5"/></svg>
+    <span>레슨</span><span class="tab-dot"></span>
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div><!-- /#appRoot -->
+<script>
+/* ============================================================
+   English Study — data
+   ============================================================ */
+'use strict';
+
+var APP_KEY = 'englishStudyApp.v1';
+
+/* ============================================================
+   English Study — encrypted lesson data
+   The lessons are never shipped as plain text. ENCRYPTED_LESSONS holds a
+   PBKDF2 (SHA-256, 250,000 iterations) + AES-256-GCM payload that is
+   decrypted in memory only after the password is entered.
+   ============================================================ */
+var ENCRYPTED_LESSONS = {
+  alg: 'PBKDF2-AES-256-GCM',
+  iter: 250000,
+  salt: 'O7xpmxYRdSkvNG+WyxDZ6w==',
+  iv: '9cs6xCjIULs0TZ5t',
+  data: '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'
+};
+
+/* Filled by applyLessonPayload() after a successful unlock. */
+var LESSONS = [];
+
+/* ---------- auto-extraction resources ---------- */
+var STOPWORDS = ('a an the and or but if then than that this these those there here i you he she it we they me my your his her its our their ' +
+  'is are was were be been being am do does did done have has had having will would can could should may might must ' +
+  'to of in on at by for with from about into over after before between during without within across ' +
+  'so because as not no yes all any some more most other such only own same too very just also even still ' +
+  'what which who whom whose when where why how ok okay oh um uh yeah yes right well good great nice ' +
+  'think know say said go going get got make made take took come came want need like look see seem ' +
+  'one two three four five six seven eight nine ten today tomorrow yesterday now later much many lot ' +
+  'thing things people person time times way day days week weeks month year years ' +
+  'let lets say says told tell asked ask give gave put keep kept ' +
+  'up down out off again further once here now really actually maybe probably sorry please thanks thank ' +
+  'check checking work working each always last next first else around back done doing does ' +
+  'anything something everything nothing anyone someone everyone kind sort part piece bit ' +
+  'mean means meant hold held run running start stop end try trying use used using happen happened ' +
+  'quite pretty little big small long short new old sure ok fine able ' +
+  'today tonight morning evening week weekend holiday vacations ' +
+  'talk talking speak speaking call called calling meet meeting meetings ' +
+  'bit little lot lots stuff ').split(/\s+/);
+
+/* phrase → Korean meaning (checked before single words) */
+var PHRASES = [];
+
+/* single word → Korean meaning (for auto-extraction of new lessons) */
+var MINI_DICT = {};
+/* ============================================================
+   English Study — core (state, storage, speech, extraction)
+   ============================================================ */
+
+/* ---------- tiny utils ---------- */
+function $(sel, root){ return (root || document).querySelector(sel); }
+function $all(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function esc(v){
+  return String(v === undefined || v === null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function fmtDate(d){
+  return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+}
+function todayStr(){ return fmtDate(new Date()); }
+function koreanDate(d){
+  var days = ['일', '월', '화', '수', '목', '금', '토'];
+  return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + days[d.getDay()] + ')';
+}
+function shuffle(arr){
+  var a = arr.slice(), i, j, t;
+  for (i = a.length - 1; i > 0; i--){
+    j = Math.floor(Math.random() * (i + 1));
+    t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function clamp(n, lo, hi){ return Math.max(lo, Math.min(hi, n)); }
+function pct(a, b){ return b ? Math.round(a / b * 100) : 0; }
+function uniq(arr){
+  var seen = {}, out = [];
+  arr.forEach(function(v){ var k = String(v); if (!seen[k]) { seen[k] = 1; out.push(v); } });
+  return out;
+}
+var toastTimer = null;
+function toast(msg){
+  var el = $('#toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+/* ---------- state ---------- */
+var state = null;
+var storageOK = true;
+
+function defaultState(){
+  return {
+    version: 1,
+    progress: {},
+    speaking: {},
+    customLessons: [],
+    edits: {},
+    settings: { lastLesson: 'l1' },
+    activity: {}
+  };
+}
+function normalizeProg(p){
+  p = p || {};
+  var st = (p.status === 'learning' || p.status === 'mastered') ? p.status : 'new';
+  return {
+    status: st,
+    reviews: Math.max(0, parseInt(p.reviews, 10) || 0),
+    correct: Math.max(0, parseInt(p.correct, 10) || 0),
+    wrong: Math.max(0, parseInt(p.wrong, 10) || 0),
+    fav: !!p.fav,
+    last: typeof p.last === 'string' ? p.last : null
+  };
+}
+function loadState(){
+  state = defaultState();
+  var raw = null;
+  try { raw = localStorage.getItem(APP_KEY); }
+  catch (e) { storageOK = false; }
+  if (!raw) return;
+  var data = null;
+  try { data = JSON.parse(raw); } catch (e) { data = null; }
+  if (!data || typeof data !== 'object') return;
+  if (data.progress && typeof data.progress === 'object') {
+    Object.keys(data.progress).forEach(function(k){
+      state.progress[k] = normalizeProg(data.progress[k]);
+    });
+  }
+  if (data.speaking && typeof data.speaking === 'object') {
+    Object.keys(data.speaking).forEach(function(lid){
+      var src = data.speaking[lid] || {};
+      state.speaking[lid] = { shadow: {}, qa: {} };
+      ['shadow', 'qa'].forEach(function(kind){
+        var m = src[kind] || {};
+        Object.keys(m).forEach(function(idx){
+          var it = m[idx] || {};
+          state.speaking[lid][kind][idx] = {
+            count: Math.max(0, parseInt(it.count, 10) || 0),
+            last: typeof it.last === 'string' ? it.last : null
+          };
+        });
+      });
+    });
+  }
+  if (Array.isArray(data.customLessons)) {
+    state.customLessons = data.customLessons.filter(function(l){
+      return l && typeof l === 'object' && Array.isArray(l.words);
+    });
+  }
+  if (data.edits && typeof data.edits === 'object') state.edits = data.edits;
+  if (data.activity && typeof data.activity === 'object') state.activity = data.activity;
+  if (data.settings && typeof data.settings === 'object') {
+    state.settings.lastLesson = data.settings.lastLesson || 'l1';
+  }
+}
+function save(){
+  if (!storageOK) return;
+  try { localStorage.setItem(APP_KEY, JSON.stringify(state)); }
+  catch (e) {
+    storageOK = false;
+    toast('브라우저 저장 공간을 쓸 수 없어 기록이 유지되지 않아요.');
+  }
+}
+function logActivity(n){
+  var key = todayStr();
+  state.activity[key] = (state.activity[key] || 0) + (n || 1);
+}
+
+/* ---------- data access ---------- */
+var WORDS = {};       /* id -> word object (with edits applied) */
+var WORD_LIST = [];
+var LESSON_MAP = {};
+
+function allLessons(){ return LESSONS.concat(state.customLessons || []); }
+
+function wordKey(lessonId, term){
+  return lessonId + '::' + String(term).toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+function lessonWords(lesson){
+  var seen = {};
+  return (lesson.words || []).map(function(w, i){
+    var id = wordKey(lesson.id, w.term);
+    var edit = state.edits[id] || {};
+    var out = {};
+    Object.keys(w).forEach(function(k){ out[k] = w[k]; });
+    Object.keys(edit).forEach(function(k){
+      if (edit[k] !== undefined && edit[k] !== null) out[k] = edit[k];
+    });
+    out.id = id;
+    out.lessonId = lesson.id;
+    out.lessonTitle = lesson.title;
+    out.lessonTag = lesson.tag || '';
+    out.custom = !!lesson.custom;
+    out.idx = i;
+    if (seen[id]) out.dup = true;
+    seen[id] = 1;
+    return out;
+  }).filter(function(w){ return !w.dup; });
+}
+
+function rebuildIndex(){
+  WORDS = {};
+  WORD_LIST = [];
+  LESSON_MAP = {};
+  allLessons().forEach(function(L){
+    LESSON_MAP[L.id] = L;
+    lessonWords(L).forEach(function(w){
+      if (WORDS[w.id]) return;
+      WORDS[w.id] = w;
+      WORD_LIST.push(w);
+    });
+  });
+}
+
+function getLesson(id){
+  if (LESSON_MAP[id]) return LESSON_MAP[id];
+  var list = allLessons();
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  return list[0];
+}
+function currentLesson(){
+  return getLesson(state.settings.lastLesson || 'l1');
+}
+function getProg(id){
+  var p = state.progress[id];
+  return p ? p : { status: 'new', reviews: 0, correct: 0, wrong: 0, fav: false, last: null };
+}
+function ensureProg(id){
+  if (!state.progress[id]) state.progress[id] = normalizeProg(null);
+  return state.progress[id];
+}
+function setStatus(id, status){
+  var p = ensureProg(id);
+  p.status = status;
+  p.reviews += 1;
+  p.last = todayStr();
+  logActivity(1);
+  save();
+}
+function recordQuiz(id, ok){
+  var p = ensureProg(id);
+  p.reviews += 1;
+  p.last = todayStr();
+  if (ok) {
+    p.correct += 1;
+    if (p.status === 'new') p.status = 'learning';
+  } else {
+    p.wrong += 1;
+    p.status = 'learning';
+  }
+  logActivity(1);
+  save();
+}
+
+function getSpeak(lessonId, kind, idx){
+  var byLesson = state.speaking[lessonId];
+  if (!byLesson) return { count: 0, last: null };
+  var m = byLesson[kind] || {};
+  return m[idx] || { count: 0, last: null };
+}
+function markSpoken(lessonId, kind, idx){
+  if (!state.speaking[lessonId]) state.speaking[lessonId] = { shadow: {}, qa: {} };
+  var m = state.speaking[lessonId][kind] || (state.speaking[lessonId][kind] = {});
+  var cur = m[idx] || { count: 0, last: null };
+  cur.count += 1;
+  cur.last = todayStr();
+  m[idx] = cur;
+  logActivity(1);
+  save();
+}
+
+function lessonStats(L){
+  var ws = lessonWords(L);
+  var m = 0, learning = 0, fresh = 0;
+  ws.forEach(function(w){
+    var st = getProg(w.id).status;
+    if (st === 'mastered') m++;
+    else if (st === 'learning') learning++;
+    else fresh++;
+  });
+  var sh = L.shadowing || [], qa = L.qa || [];
+  var shDone = 0, qaDone = 0;
+  sh.forEach(function(_, i){ if (getSpeak(L.id, 'shadow', i).count > 0) shDone++; });
+  qa.forEach(function(_, i){ if (getSpeak(L.id, 'qa', i).count > 0) qaDone++; });
+  return {
+    total: ws.length, mastered: m, learning: learning, fresh: fresh,
+    rate: pct(m, ws.length),
+    shadowDone: shDone, shadowTotal: sh.length,
+    qaDone: qaDone, qaTotal: qa.length,
+    speakingTotal: shDone + qaDone, speakingCount: sh.length + qa.length
+  };
+}
+
+function overallStats(){
+  var total = 0, mastered = 0, learning = 0, fresh = 0, spDone = 0, spTotal = 0, fav = 0;
+  allLessons().forEach(function(L){
+    var s = lessonStats(L);
+    total += s.total; mastered += s.mastered; learning += s.learning; fresh += s.fresh;
+    spDone += s.speakingTotal; spTotal += s.speakingCount;
+  });
+  WORD_LIST.forEach(function(w){ if (getProg(w.id).fav) fav++; });
+  return { total: total, mastered: mastered, learning: learning, fresh: fresh, fav: fav,
+    rate: pct(mastered, total), spDone: spDone, spTotal: spTotal };
+}
+
+function calcStreak(){
+  var d = new Date();
+  var s = 0;
+  if (!state.activity[fmtDate(d)]) d.setDate(d.getDate() - 1);
+  while (state.activity[fmtDate(d)] && s < 2000) {
+    s++;
+    d.setDate(d.getDate() - 1);
+  }
+  return s;
+}
+
+/* ---------- pools ---------- */
+function poolFor(opts){
+  opts = opts || {};
+  var list;
+  if (opts.scope && opts.scope !== 'all') {
+    var L = getLesson(opts.scope);
+    list = lessonWords(L);
+  } else {
+    list = WORD_LIST.slice();
+  }
+  if (opts.reviewOnly) {
+    list = list.filter(function(w){
+      var st = getProg(w.id).status;
+      return st === 'new' || st === 'learning';
+    });
+  }
+  if (opts.favOnly) list = list.filter(function(w){ return getProg(w.id).fav; });
+  if (opts.status && opts.status !== 'all') {
+    list = list.filter(function(w){ return getProg(w.id).status === opts.status; });
+  }
+  return list;
+}
+
+/* ---------- text-to-speech ---------- */
+var VOICES = [];
+var TTS_SEQ = 0;
+var TTS_HINTED = false;
+function initTTS(){
+  if (!('speechSynthesis' in window)) return;
+  var load = function(){
+    try { VOICES = window.speechSynthesis.getVoices() || []; } catch (e) { VOICES = []; }
+  };
+  load();
+  if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', load);
+  else window.speechSynthesis.onvoiceschanged = load;
+  /* iOS Safari fills the voice list only after the first user gesture. */
+  document.addEventListener('pointerdown', load, { once: true, passive: true });
+  document.addEventListener('touchstart', load, { once: true, passive: true });
+}
+/* Voices are ranked rather than matched, because the awkward-sounding ones
+   (Apple's compact legacy and novelty voices) often come first in the list.
+   Downloaded Premium/Enhanced and Siri voices sound by far the most human. */
+var VOICE_QUALITY = ['premium', 'enhanced', 'natural', 'siri', 'neural', 'hd'];
+var VOICE_NAME_SCORE = {
+  'google us english': 26, 'google uk english female': 22, 'google uk english male': 20,
+  'ava': 24, 'allison': 23, 'nicky': 23, 'evan': 22, 'aaron': 22, 'daniel': 20,
+  'samantha': 16, 'zoe': 16, 'karen': 15, 'moira': 15, 'tessa': 15, 'serena': 15,
+  'martha': 14, 'arthur': 14, 'matilda': 14, 'catherine': 14, 'oliver': 14,
+  'joelle': 12, 'noelle': 12, 'nathan': 12, 'tom': 12, 'olivia': 12
+};
+var VOICE_LEGACY = ['fred', 'junior', 'kathy', 'ralph', 'albert', 'bad news', 'bahh', 'bells',
+  'boing', 'bubbles', 'cellos', 'good news', 'jester', 'organ', 'superstar', 'trinoids',
+  'whisper', 'wobble', 'zarvox', 'grandma', 'grandpa', 'rocko', 'shelley', 'sandy', 'flo', 'eddy', 'reed'];
+function voiceScore(v){
+  if (!v || !v.name) return -1e9;
+  var name = String(v.name).toLowerCase();
+  var lang = String(v.lang || '').toLowerCase().replace(/_/g, '-');
+  if (lang && lang.indexOf('en') !== 0) return -1e9;  /* English only */
+  var s = 0, i;
+  if (lang.indexOf('en-us') === 0) s += 10;
+  else if (/^en-(gb|au|ie|nz|ca)/.test(lang)) s += 4;
+  else s += 1;
+  for (i = 0; i < VOICE_QUALITY.length; i++) {
+    if (name.indexOf(VOICE_QUALITY[i]) >= 0) { s += 40 - i * 2; break; }
+  }
+  var best = 0;
+  for (var key in VOICE_NAME_SCORE) {
+    if (name.indexOf(key) >= 0 && VOICE_NAME_SCORE[key] > best) best = VOICE_NAME_SCORE[key];
+  }
+  s += best;
+  for (i = 0; i < VOICE_LEGACY.length; i++) {
+    if (name === VOICE_LEGACY[i] || name.indexOf(VOICE_LEGACY[i] + ' ') === 0) { s -= 60; break; }
+  }
+  if (v.localService) s += 2;
+  if (v['default'] && s < 15) s += 1;  /* only breaks ties between plain voices */
+  return s;
+}
+function pickVoice(){
+  if (!VOICES.length && window.speechSynthesis) {
+    try { VOICES = window.speechSynthesis.getVoices() || []; } catch (e) { VOICES = []; }
+  }
+  var best = null, bestScore = -1e9, i, s;
+  for (i = 0; i < VOICES.length; i++) {
+    s = voiceScore(VOICES[i]);
+    if (s > bestScore) { bestScore = s; best = VOICES[i]; }
+  }
+  if (best && bestScore > -1e8) return best;
+  for (i = 0; i < VOICES.length; i++) {
+    if (String(VOICES[i].lang || '').toLowerCase().indexOf('en') === 0) return VOICES[i];
+  }
+  return null;
+}
+/* Apple's TTS engine barely slows down between 0.75x and 1.0x, so the slow
+   button needs a much lower rate on iPhone/iPad to sound clearly different. */
+function slowSpeechRate(){
+  return isIOSLike() ? 0.52 : 0.65;
+}
+function normSpeechRate(rate){
+  var r = parseFloat(rate);
+  if (!isFinite(r) || r <= 0) return 1;
+  if (r < 1) return Math.min(r, slowSpeechRate());
+  return r;
+}
+function speak(text, rate){
+  if (!text) return;
+  var ss = window.speechSynthesis;
+  if (!ss) {
+    toast('이 브라우저는 음성 재생을 지원하지 않아요.');
+    return;
+  }
+  var seq = ++TTS_SEQ;
+  var say = function(){
+    if (seq !== TTS_SEQ) return;
+    try {
+      if (ss.paused && ss.resume) ss.resume();
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'en-US';
+      u.rate = normSpeechRate(rate);
+      u.pitch = 1;
+      u.volume = 1;
+      var v = pickVoice();
+      if (v) {
+        u.voice = v;
+        if (v.lang) u.lang = v.lang;
+      }
+      u.onerror = function(ev){
+        var code = ev && ev.error ? ev.error : '';
+        if (code === 'interrupted' || code === 'canceled') return;
+        if (code === 'not-allowed') toast('소리가 켜져 있는지 확인하고 듣기 버튼을 한 번 더 눌러 주세요.');
+      };
+      var started = false;
+      u.onstart = function(){ started = true; TTS_HINTED = true; };
+      ss.speak(u);
+      if (ss.paused && ss.resume) ss.resume();
+      /* iPhone: a muted ringer switch makes speech silent without any error. */
+      setTimeout(function(){
+        if (seq !== TTS_SEQ || started || TTS_HINTED) return;
+        TTS_HINTED = true;
+        toast('음성이 들리지 않으면 아이폰 무음 스위치를 확인해 주세요.');
+      }, 1500);
+    } catch (e) {
+      toast('음성을 재생하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }
+  };
+  try {
+    /* iOS Safari silently drops an utterance spoken in the same tick as cancel().
+       Only interrupt real speech, and give the engine a moment before speaking. */
+    if (ss.speaking || ss.pending) {
+      ss.cancel();
+      setTimeout(say, 60);
+    } else {
+      say();
+    }
+  } catch (e) {
+    say();
+  }
+}
+
+/* ---------- recording ---------- */
+var REC = { mr: null, stream: null, chunks: [], key: null, urls: {}, startedAt: 0, forceMime: '' };
+
+function micSupported(){
+  return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+}
+function recUnsupportedText(){
+  if (!window.isSecureContext) return '마이크는 https 주소에서만 열려요. 주소창이 https로 시작하는 주소에서 다시 열어 주세요.';
+  if (!window.MediaRecorder) return '이 브라우저는 녹음을 지원하지 않아요. 아이폰은 iOS 14.3 이상에서 Safari로 열어 주세요. 아래 타이핑 연습도 쓸 수 있어요.';
+  return '이 브라우저에서는 녹음이 지원되지 않아요. 아래 타이핑 연습을 이용해 주세요.';
+}
+/* iOS Safari records AAC in an MP4 container; Chrome/Firefox record WebM/Opus. */
+function isIOSLike(){
+  var ua = navigator.userAgent || '';
+  if (/iPad|iPhone|iPod/.test(ua)) return true;
+  return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+}
+function pickRecMime(){
+  /* Order matters: some browsers report audio/mp4 as supported and then fail
+     to encode it, so WebM goes first everywhere except iOS. */
+  var types = isIOSLike()
+    ? ['audio/mp4', 'audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus']
+    : ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'];
+  if (!window.MediaRecorder || !window.MediaRecorder.isTypeSupported) return '';
+  for (var i = 0; i < types.length; i++) {
+    try { if (window.MediaRecorder.isTypeSupported(types[i])) return types[i]; } catch (e) { /* keep looking */ }
+  }
+  return '';
+}
+function recStatusEl(key){
+  return document.querySelector('[data-rec-status="' + key + '"]');
+}
+function setRecStatus(key, msg, cls){
+  var el = recStatusEl(key);
+  if (!el) return;
+  el.textContent = msg || '';
+  el.className = 'rec-status' + (cls ? ' ' + cls : '');
+}
+function micErrorText(err){
+  var name = (err && err.name) ? err.name : '';
+  if (name === 'NotAllowedError' || name === 'SecurityError') {
+    return '마이크 권한이 필요해요. 아이폰은 설정 > Safari > 마이크에서 허용하거나, 주소창 왼쪽 아이콘에서 마이크를 켜 주세요. 파일을 직접 열었다면 https 주소로 열어야 마이크가 열려요.';
+  }
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+    return '마이크를 찾지 못했어요. 이어폰 마이크나 기기 마이크를 확인해 주세요.';
+  }
+  if (name === 'NotReadableError') {
+    return '다른 앱이 마이크를 쓰고 있어요. 통화나 녹음 앱을 끄고 다시 해 주세요.';
+  }
+  return '녹음을 시작하지 못했어요. 권한을 확인하거나 아래 타이핑 연습을 이용해 주세요.';
+}
+/* iOS Safari keeps the old buffer when an existing <audio> element's src is
+   swapped, so the second recording would play the first one. Every new take
+   therefore gets a brand-new <audio> element and the old one is torn down. */
+function recAudioPause(key, hide){
+  var a = document.querySelector('[data-audio="' + key + '"]');
+  if (!a) return null;
+  try { a.pause(); } catch (e) { /* ignore */ }
+  try { a.currentTime = 0; } catch (e) { /* ignore */ }
+  if (hide) a.hidden = true;
+  return a;
+}
+function recAudioRestore(key){
+  var a = document.querySelector('[data-audio="' + key + '"]');
+  if (a && a.getAttribute('src')) a.hidden = false;
+}
+function setRecAudio(key, url){
+  var old = document.querySelector('[data-audio="' + key + '"]');
+  var a = document.createElement('audio');
+  a.setAttribute('controls', '');
+  a.setAttribute('preload', 'metadata');
+  a.setAttribute('playsinline', '');
+  a.setAttribute('webkit-playsinline', '');
+  a.setAttribute('data-audio', key);
+  a.src = url;
+  if (old && old.parentNode) {
+    try { old.pause(); } catch (e) { /* ignore */ }
+    try { old.removeAttribute('src'); } catch (e) { /* ignore */ }
+    try { old.load(); } catch (e) { /* ignore */ }
+    old.parentNode.replaceChild(a, old);
+  } else {
+    var anchor = document.querySelector('[data-stt="' + key + '"]');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(a, anchor);
+    else {
+      var status = document.querySelector('[data-rec-status="' + key + '"]');
+      if (status && status.parentNode) status.parentNode.appendChild(a);
+    }
+  }
+  try { a.load(); } catch (e) { /* iOS needs an explicit load */ }
+  return a;
+}
+function stopRec(silent){
+  if (REC.mr && REC.mr.state !== 'inactive') {
+    try { REC.mr.stop(); } catch (e) { /* ignore */ }
+  } else {
+    REC.mr = null;
+  }
+  if (REC.key && !silent) setRecStatus(REC.key, '녹음을 멈췄어요.', '');
+}
+function startRec(key, isRetry){
+  if (!micSupported()) {
+    setRecStatus(key, recUnsupportedText(), '');
+    return;
+  }
+  if (REC.mr && REC.key === key && REC.mr.state === 'recording') {
+    stopRec();
+    return;
+  }
+  if (REC.mr) stopRec(true);
+  REC.key = key;
+  if (!isRetry) REC.forceMime = '';
+  /* Silence the previous take while recording; it returns only if this one fails. */
+  recAudioPause(key, true);
+  setRecStatus(key, '마이크 사용을 허용해 주세요… (아이폰은 처음 한 번 허용 팝업이 떠요)', '');
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+    REC.stream = stream;
+    REC.chunks = [];
+    REC.startedAt = Date.now();
+    var mr = null;
+    if (REC.forceMime) {
+      try { mr = new MediaRecorder(stream, { mimeType: REC.forceMime }); } catch (e) { mr = null; }
+    }
+    if (!mr) {
+      /* The browser's own default container is the most reliable choice;
+         Safari picks audio/mp4 itself and Chrome/Firefox pick audio/webm. */
+      try { mr = new MediaRecorder(stream); }
+      catch (e2) {
+        var mime = pickRecMime();
+        if (mime) { try { mr = new MediaRecorder(stream, { mimeType: mime }); } catch (e3) { mr = null; } }
+        if (!mr) {
+          setRecStatus(key, '이 브라우저에서는 녹음 형식을 지원하지 않아요. 아래 타이핑 연습을 이용해 주세요.', '');
+          recAudioRestore(key);
+          if (stream.getTracks) stream.getTracks().forEach(function(t){ t.stop(); });
+          return;
+        }
+      }
+    }
+    REC.mr = mr;
+    mr.onstop = function(){
+      var btype = mr.mimeType || (REC.chunks[0] && REC.chunks[0].type) || 'audio/mp4';
+      var blob = new Blob(REC.chunks, { type: btype });
+      if (REC.stream) REC.stream.getTracks().forEach(function(t){ t.stop(); });
+      REC.stream = null;
+      if (blob.size > 0) {
+        if (REC.urls[key]) {
+          try { URL.revokeObjectURL(REC.urls[key]); } catch (e) {}
+        }
+        REC.urls[key] = URL.createObjectURL(blob);
+        setRecAudio(key, REC.urls[key]);
+        setRecStatus(key, '녹음 완료 · 바로 들어 보세요', 'ok');
+        logActivity(1);
+      } else {
+        var tooShort = REC.startedAt && (Date.now() - REC.startedAt) < 400;
+        if (!isRetry && !tooShort) {
+          /* A container the browser claimed to support can still come back empty;
+             switch to an explicit format once before giving up. */
+          REC.forceMime = pickRecMime();
+          REC.mr = null;
+          REC.chunks = [];
+          setRecStatus(key, '녹음이 비어 있어요. 형식을 바꿔 한 번 더 시도할게요…', '');
+          setTimeout(function(){ startRec(key, true); }, 120);
+          return;
+        }
+        setRecStatus(key, tooShort
+          ? '녹음이 너무 짧았어요. 버튼을 누르고 문장을 말한 뒤 멈춰 주세요.'
+          : '녹음이 비어 있어요. 다시 시도해 주세요.', '');
+        recAudioRestore(key);
+      }
+      REC.mr = null;
+      REC.chunks = [];
+      var rb = document.querySelector('[data-rec-btn="' + key + '"]');
+      if (rb) rb.textContent = '🎙 다시 녹음';
+    };
+    mr.ondataavailable = function(e){
+      if (e.data && e.data.size > 0) REC.chunks.push(e.data);
+    };
+    mr.onerror = function(ev){
+      var name = (ev && ev.error && ev.error.name) ? ev.error.name : '';
+      if (name === 'EncodingError') {
+        try { if (mr.state !== 'inactive') mr.stop(); } catch (e) {}
+        return;
+      }
+      recAudioRestore(key);
+      setRecStatus(key, name ? '녹음 중 문제가 생겼어요 (' + name + '). 다시 시도해 주세요.' : '녹음 중 문제가 생겼어요. 다시 시도해 주세요.', '');
+    };
+    try {
+      mr.start();
+      setRecStatus(key, '● 녹음 중… 다시 누르면 멈춰요', 'rec');
+      var dot = document.querySelector('[data-rec-btn="' + key + '"]');
+      if (dot) dot.textContent = '⏹ 녹음 멈춤';
+    } catch (e) {
+      setRecStatus(key, '녹음을 시작하지 못했어요. 마이크 권한을 허용한 뒤 한 번 더 눌러 주세요.', '');
+    }
+  }).catch(function(err){
+    recAudioRestore(key);
+    setRecStatus(key, micErrorText(err), '');
+  });
+}
+function restoreAudio(){
+  Object.keys(REC.urls).forEach(function(key){
+    var audio = document.querySelector('[data-audio="' + key + '"]');
+    if (audio && !audio.src) {
+      audio.setAttribute('playsinline', '');
+      audio.setAttribute('webkit-playsinline', '');
+      audio.preload = 'metadata';
+      audio.src = REC.urls[key];
+      audio.hidden = false;
+      try { audio.load(); } catch (e) {}
+    }
+  });
+}
+
+/* ---------- speech recognition / comparison ---------- */
+function normWords(s){
+  return String(s || '').toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[^a-z0-9'\s]/g, ' ')
+    .split(/\s+/).filter(function(x){ return x.length > 0; });
+}
+function lcsLen(a, b){
+  var prev = new Array(b.length + 1), cur, i, j;
+  for (j = 0; j <= b.length; j++) prev[j] = 0;
+  for (i = 1; i <= a.length; i++) {
+    cur = new Array(b.length + 1);
+    cur[0] = 0;
+    for (j = 1; j <= b.length; j++) {
+      cur[j] = (a[i - 1] === b[j - 1]) ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function compareSpeech(said, target){
+  var t = normWords(target);
+  var s = normWords(said);
+  if (!s.length) return { pct: 0, missing: t, extra: [], note: '아직 인식된 말이 없어요.' };
+  var l = lcsLen(s, t);
+  var score = t.length ? Math.round(l / t.length * 100) : 0;
+  var set = {};
+  s.forEach(function(w){ set[w] = (set[w] || 0) + 1; });
+  var missing = [];
+  t.forEach(function(w){
+    if (set[w]) set[w] -= 1;
+    else missing.push(w);
+  });
+  return { pct: score, missing: uniq(missing), extra: [], note: '' };
+}
+function matchHtml(said, target){
+  var r = compareSpeech(said, target);
+  var tone = r.pct >= 85 ? 'var(--ok)' : (r.pct >= 60 ? 'var(--warn)' : 'var(--bad)');
+  var msg = r.pct >= 85 ? '아주 좋아요! 거의 똑같이 말했어요.' :
+            (r.pct >= 60 ? '좋아요. 빠진 단어만 다시 챙겨 보세요.' : '다시 한 번 천천히 따라 말해 볼까요?');
+  var html = '<div class="tiny muted">인식된 말</div><div style="margin-top:3px">' + esc(said) + '</div>' +
+    '<div class="mt8">일치율 <span class="match" style="color:' + tone + '">' + r.pct + '%</span> · ' + msg + '</div>';
+  if (r.missing.length) {
+    html += '<div class="tiny muted" style="margin-top:6px">빠진 단어: ' + esc(r.missing.join(', ')) + '</div>';
+  }
+  return html;
+}
+/* Opened when live recognition cannot run: reveal the typing check and put the
+   caret in it, so the button never looks dead. */
+function focusTypingCheck(key){
+  var out = document.querySelector('[data-stt="' + key + '"]');
+  var box = out && out.parentNode ? out.parentNode : null;
+  var det = box ? box.querySelector('details') : null;
+  if (det) det.open = true;
+  var ta = document.querySelector('[data-type="' + key + '"]');
+  if (!ta) return;
+  try { ta.focus({ preventScroll: true }); } catch (e) { try { ta.focus(); } catch (e2) { /* ignore */ } }
+  try { if (ta.scrollIntoView) ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e3) { /* ignore */ }
+}
+function sttUnsupportedText(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return '이 브라우저는 실시간 음성인식을 지원하지 않아요.';
+  if (isIOSLike()) return '아이폰 사파리에서는 실시간 음성인식이 지원되지 않아요.';
+  return '';
+}
+function sttFallbackHtml(why){
+  return '<div class="tiny">' + esc(why) + ' 녹음한 소리를 다시 들어 보거나, 아래 <b>타이핑으로 확인하기</b>에 문장을 적어 일치율을 확인해 보세요.</div>';
+}
+function startSTT(key, target){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var out = document.querySelector('[data-stt="' + key + '"]');
+  if (!out) return;
+  out.hidden = false;
+  var why = sttUnsupportedText();
+  if (why) {
+    out.innerHTML = sttFallbackHtml(why);
+    toast(why + ' 타이핑으로 확인해 보세요.');
+    focusTypingCheck(key);
+    return;
+  }
+  if (REC.mr && REC.mr.state === 'recording') stopRec(true);
+  if (REC.stt) { try { REC.stt.abort ? REC.stt.abort() : REC.stt.stop(); } catch (e) { /* ignore */ } REC.stt = null; }
+  var rec;
+  try { rec = new SR(); }
+  catch (e) {
+    out.innerHTML = sttFallbackHtml('음성인식을 시작할 수 없어요.');
+    toast('음성인식을 시작할 수 없어요. 타이핑으로 확인해 보세요.');
+    focusTypingCheck(key);
+    return;
+  }
+  REC.stt = rec;
+  rec.lang = 'en-US';
+  rec.interimResults = false;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  out.innerHTML = '<div class="tiny muted">듣고 있어요… 영어로 문장을 말해 주세요.</div>';
+  var finished = false;
+  var watchdog = null;
+  var finish = function(html, openTyping){
+    finished = true;
+    if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+    if (REC.stt === rec) REC.stt = null;
+    try { if (rec.abort) rec.abort(); } catch (e) { /* ignore */ }
+    if (html) out.innerHTML = html;
+    if (openTyping) focusTypingCheck(key);
+  };
+  /* A recognition that never answers must not leave the button looking dead. */
+  watchdog = setTimeout(function(){
+    if (finished) return;
+    finish(sttFallbackHtml('음성인식이 응답하지 않아요.'), true);
+  }, 12000);
+  rec.onstart = function(){ /* started; the watchdog keeps running */ };
+  rec.onresult = function(ev){
+    if (finished) return;
+    var said = '';
+    try { said = ev.results[0][0].transcript || ''; } catch (e) { said = ''; }
+    finish(matchHtml(said, target), false);
+    logActivity(1);
+  };
+  rec.onerror = function(ev){
+    if (finished) return;
+    var code = ev && ev.error ? ev.error : '';
+    if (code === 'aborted') { finish('', false); return; }
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      finish('<div class="tiny">마이크 권한이 필요해요. 설정에서 Safari의 마이크를 허용해 주세요. (파일로 열었다면 https 주소로 열어야 해요.) 녹음해서 다시 듣거나 타이핑으로 확인해 보세요.</div>', true);
+      return;
+    }
+    if (code === 'no-speech') {
+      finish('<div class="tiny">소리가 들리지 않았어요. 조금 크게 다시 말해 보세요. 녹음해서 다시 듣거나 타이핑으로 확인할 수도 있어요.</div>', false);
+      return;
+    }
+    if (code === 'network') {
+      finish('<div class="tiny">음성인식 서버에 연결하지 못했어요. 잠시 후 다시 하거나 녹음·타이핑으로 확인해 보세요.</div>', true);
+      return;
+    }
+    finish(sttFallbackHtml('음성인식을 쓰지 못했어요.'), true);
+  };
+  rec.onend = function(){
+    if (finished) return;
+    finish('<div class="tiny">말소리가 인식되지 않았어요. 다시 시도하거나 녹음해서 다시 들어 보세요.</div>', false);
+  };
+  try { rec.start(); }
+  catch (e) {
+    if (watchdog) { clearTimeout(watchdog); watchdog = null; }
+    finish(sttFallbackHtml('음성인식을 시작할 수 없어요.'), true);
+  }
+}
+
+/* ---------- text tools (new lessons) ---------- */
+function splitSentences(text){
+  var norm = String(text || '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').trim();
+  var out = [];
+  norm.split(/\n+/).forEach(function(par){
+    par = par.trim();
+    if (!par) return;
+    var m = par.match(/[^.!?]+[.!?]+["'”’)\]]*|[^.!?]+$/g) || [par];
+    m.forEach(function(s){
+      s = s.replace(/\b(uh|um|erm|eh|hmm|mm|ah)\b[,.]?\s*/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .replace(/^[,\s]+/, '')
+        .trim();
+      if (s.length > 1) out.push(s);
+    });
+  });
+  return out;
+}
+function guessPos(term){
+  if (term.indexOf(' ') >= 0) return '구';
+  var t = term.toLowerCase();
+  if (/(tion|sion|ment|ness|ity|ance|ence|ship|hood|ism)$/.test(t)) return '명';
+  if (/(ive|ous|al|able|ible|ful|less|ic|ary)$/.test(t)) return '형';
+  if (/(ly)$/.test(t)) return '부';
+  if (/(ate|ize|ise|ify|en)$/.test(t)) return '동';
+  if (/(ing|ed)$/.test(t)) return '동·형';
+  return '단어';
+}
+function findSentenceFor(sentences, term){
+  var need = String(term).toLowerCase();
+  var re = new RegExp('\\b' + need.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+  for (var i = 0; i < sentences.length; i++) {
+    if (re.test(sentences[i])) return sentences[i].length > 210 ? sentences[i].slice(0, 207) + '…' : sentences[i];
+  }
+  return '';
+}
+function extractLesson(text, maxItems){
+  maxItems = maxItems || 24;
+  var sentences = splitSentences(text);
+  var found = [];
+  var used = {};
+
+  PHRASES.forEach(function(p){
+    var phrase = p[0];
+    var re = new RegExp('\\b' + phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+    if (re.test(text)) {
+      found.push({ term: phrase, meaning: p[1], score: 100, phrase: true });
+      phrase.split(/\s+/).forEach(function(part){ used[part.toLowerCase()] = 1; });
+    }
+  });
+
+  var freq = {};
+  var tokens = text.match(/[A-Za-z][A-Za-z'-]{1,}/g) || [];
+  tokens.forEach(function(t){
+    var w = t.toLowerCase()
+      .replace(/['\u2019]s$/, '')
+      .replace(/n['\u2019]t$/, '')
+      .replace(/['\u2019](re|ve|ll|d|m)$/, '')
+      .replace(/^[-']+|[-']+$/g, '');
+    if (!w) return;
+    var known = MINI_DICT[w];
+    if (w.length < 3) return;
+    if (w.length < 4 && !known) return;
+    if (STOPWORDS.indexOf(w) >= 0) return;
+    freq[w] = (freq[w] || 0) + 1;
+  });
+  Object.keys(freq).forEach(function(w){
+    if (used[w]) return;
+    var known = MINI_DICT[w];
+    if (!known && freq[w] < 2 && w.length < 7) return;
+    var score = known ? (30 + freq[w] * 2) : (freq[w] * 2.5 + Math.min(w.length, 10) * 0.4);
+    found.push({ term: w, meaning: known || '', score: score, phrase: false });
+  });
+
+  found.sort(function(a, b){ return b.score - a.score; });
+
+  var picked = [], seen = {};
+  found.forEach(function(it){
+    if (picked.length >= maxItems) return;
+    var key = it.term.toLowerCase();
+    if (seen[key]) return;
+    seen[key] = 1;
+    picked.push({
+      term: it.term,
+      pos: it.phrase ? '표현' : guessPos(it.term),
+      meaning: it.meaning,
+      example: findSentenceFor(sentences, it.term),
+      exampleKo: '',
+      note: '',
+      include: true
+    });
+  });
+  return { sentences: sentences, items: picked };
+}
+function buildCustomShadowing(sentences){
+  var cand = sentences.filter(function(s){ return s.length >= 40 && s.length <= 190; });
+  if (cand.length < 3) {
+    cand = sentences.slice().sort(function(a, b){ return b.length - a.length; }).slice(0, 6);
+  }
+  return cand.slice(0, 8).map(function(s){
+    return { stage: '대본 문장', en: s, ko: '', tip: '직접 추가한 대본에서 가져온 문장이에요. 천천히 따라 말해 보세요.' };
+  });
+}
+/* ============================================================
+   English Study — views & interactions
+   ============================================================ */
+
+var S = {
+  tab: 'home',
+  wordsTab: 'flash',
+  speakTab: 'shadow',
+  scope: 'l1',
+  reviewOnly: false,
+  favOnly: false,
+  statusFilter: 'all',
+  search: '',
+  fc: { ids: [], i: 0, back: false, sig: '' },
+  quiz: null,
+  typing: { mode: 'word', sig: '', order: [], i: 0, answer: '', result: null, hint: false, recorded: false, done: 0, good: 0 },
+  shadowIdx: 0,
+  qaIdx: 0,
+  showAdd: false,
+  add: null,
+  editId: null,
+  exportJson: '',
+  openDetails: {}
+};
+
+var ST_LABEL = { new: '미암기', learning: '복습중', mastered: '완료' };
+
+function lessonLabel(L){
+  return String(L.tag || 'Lesson').replace('Lesson ', 'L');
+}
+function shortTitle(s, n){
+  s = String(s || '');
+  return s.length > n ? s.slice(0, n) + '…' : s;
+}
+function bar(p, cls){
+  return '<div class="bar ' + (cls || '') + '"><i style="width:' + clamp(p, 0, 100) + '%"></i></div>';
+}
+function dayOfYear(d){
+  var start = new Date(d.getFullYear(), 0, 0);
+  return Math.floor((d - start) / 86400000);
+}
+function scopeName(){
+  return S.scope === 'all' ? '전체 레슨' : lessonLabel(getLesson(S.scope));
+}
+
+/* ---------------- top bar ---------------- */
+function renderTop(){
+  var L = currentLesson();
+  $('#topbarSub').textContent = (L.tag ? L.tag + ' · ' : '') + L.title;
+  $('#streakBadge').textContent = '🔥 ' + calcStreak() + '일';
+  $all('.tab').forEach(function(t){
+    t.classList.toggle('active', t.getAttribute('data-tab') === S.tab);
+  });
+}
+
+/* ---------------- home ---------------- */
+function renderHome(){
+  var L = currentLesson();
+  var st = lessonStats(L);
+  var ov = overallStats();
+  var reviewCount = poolFor({ scope: 'all', reviewOnly: true }).length;
+  var todayCount = state.activity[todayStr()] || 0;
+  var streak = calcStreak();
+  var d = new Date();
+  var h = '';
+
+  h += '<div class="card navy">' +
+    '<div class="row between" style="align-items:flex-start">' +
+      '<div>' +
+        '<div class="tiny" style="color:#c3cee4;letter-spacing:.06em">' + d.getFullYear() + '년 ' + koreanDate(d) + '</div>' +
+        '<h1 style="font-size:22px;font-weight:800;margin-top:5px;letter-spacing:-.3px">오늘도 한 문장씩</h1>' +
+        '<div class="small" style="color:#d5dcec;margin-top:5px">' +
+          (todayCount > 0 ? '오늘 ' + todayCount + '번 학습했어요' : '아직 오늘 학습 전이에요') +
+        '</div>' +
+      '</div>' +
+      '<div class="center" style="flex:0 0 auto;background:rgba(255,255,255,.10);border:1px solid rgba(216,185,112,.35);border-radius:14px;padding:9px 12px">' +
+        '<div style="font-size:18px;font-weight:800;color:#f3e3bd">' + streak + '</div>' +
+        '<div class="tiny" style="color:#c3cee4">연속 일수</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="row" style="gap:16px;margin-top:15px;color:#e7ecf6">' +
+      '<div><div style="font-size:17px;font-weight:800">' + ov.total + '</div><div class="tiny" style="color:#c3cee4">전체 단어</div></div>' +
+      '<div><div style="font-size:17px;font-weight:800">' + ov.mastered + '</div><div class="tiny" style="color:#c3cee4">암기 완료</div></div>' +
+      '<div><div style="font-size:17px;font-weight:800">' + reviewCount + '</div><div class="tiny" style="color:#c3cee4">복습 필요</div></div>' +
+    '</div>' +
+  '</div>';
+
+  h += '<div class="section-head"><h2>' + esc(L.tag || '레슨') + ' · ' + esc(L.title) + '</h2>' +
+    '<span class="side">' + esc(L.date || '') + '</span></div>';
+
+  h += '<div class="card">' +
+    (L.summary ? '<div class="tiny muted" style="margin-bottom:10px">회의 흐름 · ' + esc(L.summary) + '</div>' : '') +
+    '<div class="row between small"><span class="muted">단어 암기</span><b>' + st.mastered + ' / ' + st.total + ' · ' + st.rate + '%</b></div>' +
+    bar(st.rate) +
+    '<div class="row between small mt12"><span class="muted">스피킹 연습</span><b>' + st.speakingTotal + ' / ' + st.speakingCount + '</b></div>' +
+    bar(pct(st.speakingTotal, st.speakingCount), 'gold') +
+    '<div class="row" style="gap:8px;margin-top:14px">' +
+      '<button class="btn primary grow" data-act="home-words">단어 학습</button>' +
+      '<button class="btn grow" data-act="home-speaking">스피킹</button>' +
+    '</div>' +
+  '</div>';
+
+  h += '<div class="section-head"><h2>바로 시작하기</h2><span class="side">전체 누적</span></div>';
+  h += '<div class="card flat" style="padding:12px">' +
+    '<button class="btn block" data-act="go-review" style="justify-content:space-between">' +
+      '<span>🔁 복습 필요 단어 모아 보기</span><span class="badge learning">' + reviewCount + '개</span></button>' +
+    '<div class="row mt8" style="gap:8px">' +
+      '<button class="btn grow" data-act="go-quiz">📝 4지선다 퀴즈</button>' +
+      '<button class="btn grow" data-act="go-shadow">🗣 쉐도잉</button>' +
+    '</div>' +
+    '<div class="row mt8" style="gap:8px">' +
+      '<button class="btn grow" data-act="go-qa">💬 회의 롤플레이</button>' +
+      '<button class="btn grow" data-act="go-list">📚 단어 목록</button>' +
+    '</div>' +
+  '</div>';
+
+  var daily = dailySentence(L);
+  if (daily) {
+    h += '<div class="section-head"><h2>오늘의 표현</h2><span class="side">' + esc(daily.stage) + '</span></div>';
+    h += '<div class="card">' +
+      '<div style="font-size:18px;font-weight:700;line-height:1.45;color:var(--navy)">' + esc(daily.en) + '</div>' +
+      (daily.ko ? '<div class="small muted mt8">' + esc(daily.ko) + '</div>' : '') +
+      '<div class="tool-row">' +
+        '<button class="btn sm" data-act="speak" data-text="' + esc(daily.en) + '" data-rate="1">🔊 보통 속도</button>' +
+        '<button class="btn sm soft" data-act="speak" data-text="' + esc(daily.en) + '" data-rate="0.6">🐢 느린 속도</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  h += '<div class="section-head"><h2>레슨별 진행률</h2><span class="side">' + allLessons().length + '개 레슨</span></div>';
+  h += '<div class="card flat">';
+  allLessons().forEach(function(item){
+    var s = lessonStats(item);
+    h += '<div class="list-row" style="align-items:center">' +
+      '<div class="grow">' +
+        '<div class="row between"><span class="small" style="font-weight:700;color:var(--navy)">' + esc(lessonLabel(item)) + ' · ' + esc(item.title) + '</span>' +
+        '<span class="tiny muted">' + s.rate + '%</span></div>' +
+        '<div class="mt8">' + bar(s.rate) + '</div>' +
+      '</div>' +
+    '</div>';
+  });
+  h += '</div>';
+
+  if (!storageOK) {
+    h += '<div class="notice warn mt12">이 브라우저에서 저장 공간을 쓸 수 없어 학습 기록이 저장되지 않아요. Safari 일반 창이나 https 주소에서 열어 주세요.</div>';
+  }
+  h += '<p class="tiny muted center" style="margin:16px 0 6px">기록은 이 기기의 브라우저에만 저장됩니다. 레슨 탭에서 백업해 두세요.</p>';
+
+  $('#view-home').innerHTML = h;
+}
+
+function dailySentence(L){
+  var list = (L.shadowing || []);
+  if (!list.length) {
+    var all = [];
+    allLessons().forEach(function(x){ (x.shadowing || []).forEach(function(s){ all.push(s); }); });
+    list = all;
+  }
+  if (!list.length) return null;
+  return list[dayOfYear(new Date()) % list.length];
+}
+
+/* ---------------- words view ---------------- */
+function renderWords(){
+  var h = '';
+  h += '<div class="seg seg4">' +
+    [['flash', '플래시카드'], ['quiz', '퀴즈'], ['type', '한영 타이핑'], ['list', '단어 목록']].map(function(t){
+      return '<button data-act="words-tab" data-tab="' + t[0] + '" class="' + (S.wordsTab === t[0] ? 'active' : '') + '">' + t[1] + '</button>';
+    }).join('') +
+  '</div>';
+
+  h += scopeChips('words');
+
+  var pool = poolFor({ scope: S.scope, reviewOnly: S.reviewOnly, favOnly: S.favOnly });
+  h += '<div class="row wrap" style="gap:6px;margin:2px 0 12px">' +
+    '<button class="chip ' + (S.reviewOnly ? 'active' : '') + '" data-act="toggle-review">복습 필요만</button>' +
+    '<button class="chip ' + (S.favOnly ? 'active' : '') + '" data-act="toggle-fav">★ 즐겨찾기</button>' +
+    '<span class="grow"></span>' +
+    '<span class="tiny muted">' + pool.length + '개</span>' +
+  '</div>';
+
+  var poolMastered = pool.filter(function(w){ return getProg(w.id).status === 'mastered'; }).length;
+  h += '<div class="row between tiny muted" style="margin:0 4px 6px"><span>' + esc(scopeName()) + ' 암기</span>' +
+    '<span>' + poolMastered + ' / ' + pool.length + '</span></div>' +
+    '<div style="margin:0 2px 12px">' + bar(pct(poolMastered, pool.length), 'thin') + '</div>';
+
+  if (S.wordsTab === 'flash') h += renderFlash(pool);
+  else if (S.wordsTab === 'quiz') h += renderQuiz(pool);
+  else if (S.wordsTab === 'type') h += renderTyping();
+  else h += renderWordList(pool);
+
+  $('#view-words').innerHTML = h;
+  if (S.wordsTab === 'type') {
+    var typeBox = document.getElementById('typeAnswer');
+    if (typeBox) typeBox.addEventListener('input', function(){ S.typing.answer = typeBox.value; });
+  }
+  if (S.wordsTab === 'list') {
+    var input = $('#wordSearch');
+    if (input) input.addEventListener('input', function(){
+      S.search = input.value;
+      renderWordListBody();
+    });
+  }
+}
+
+function scopeChips(where){
+  var h = '<div class="chips">';
+  h += '<button class="chip ' + (S.scope === 'all' ? 'active' : '') + '" data-act="set-scope" data-id="all">전체</button>';
+  allLessons().forEach(function(L){
+    var wordCount = lessonWords(L).length;
+    h += '<button class="chip ' + (S.scope === L.id ? 'active' : '') + '" data-act="set-scope" data-id="' + esc(L.id) + '">' +
+      esc(lessonLabel(L)) + ' · ' + esc(shortTitle(L.title, 7)) + ' <span class="cnt">' + wordCount + '</span></button>';
+  });
+  h += '</div>';
+  return h;
+}
+
+function emptyBox(emoji, title, sub){
+  return '<div class="card empty"><span class="em">' + emoji + '</span>' + esc(title) +
+    (sub ? '<div class="small muted mt8">' + sub + '</div>' : '') + '</div>';
+}
+
+/* ---- flashcards ---- */
+function renderFlash(pool){
+  var sig = S.scope + '|' + (S.reviewOnly ? 1 : 0) + '|' + (S.favOnly ? 1 : 0);
+  if (S.fc.sig !== sig) {
+    S.fc = { ids: pool.map(function(w){ return w.id; }), i: 0, back: false, sig: sig };
+  }
+  if (!S.fc.ids.length) {
+    return emptyBox('🗂', '이 범위에 단어가 없어요', S.reviewOnly ? '모두 외웠거나, 아직 학습을 시작하지 않았어요. 필터를 풀어 보세요.' : '레슨을 추가하거나 필터를 바꿔 보세요.');
+  }
+  if (S.fc.i >= S.fc.ids.length) S.fc.i = 0;
+  var w = WORDS[S.fc.ids[S.fc.i]];
+  if (!w) { S.fc = { ids: pool.map(function(x){ return x.id; }), i: 0, back: false, sig: sig }; w = WORDS[S.fc.ids[0]]; }
+  var p = getProg(w.id);
+  var h = '';
+
+  h += '<div class="steps"><span class="tiny muted">' + esc(lessonLabel(getLesson(w.lessonId))) + ' · ' + esc(w.lessonTitle) + '</span>' +
+    '<span class="n">' + (S.fc.i + 1) + ' / ' + S.fc.ids.length + '</span></div>';
+
+  h += '<div class="flash-wrap"><div class="flash' + (S.fc.back ? ' flipped' : '') + '" data-act="fc-flip">' +
+    '<div class="fc-top">' +
+      '<span class="badge ' + p.status + '">' + ST_LABEL[p.status] + '</span>' +
+      '<button class="fav-btn ' + (p.fav ? 'on' : '') + '" data-act="fav" data-id="' + esc(w.id) + '" aria-label="즐겨찾기">' + (p.fav ? '★' : '☆') + '</button>' +
+    '</div>' +
+    '<div class="fc-front">' +
+      '<div class="mt16 fc-term">' + esc(w.term) + '</div>' +
+      '<div class="fc-pos">' + esc(w.pos || '') + (p.reviews ? ' · 복습 ' + p.reviews + '회' : '') + '</div>' +
+      '<div class="tool-row">' +
+        '<button class="btn sm" data-act="speak" data-text="' + esc(w.term) + '" data-rate="1">🔊 듣기</button>' +
+        '<button class="btn sm soft" data-act="speak" data-text="' + esc(w.term) + '" data-rate="0.6">🐢 느리게</button>' +
+      '</div>' +
+      '<div class="fc-hint">카드를 눌러 뜻 보기</div>' +
+    '</div>' +
+    '<div class="fc-back">' +
+      '<div class="fc-meaning">' + esc(w.meaning) + '</div>' +
+      (w.example ? '<div class="fc-ex">' +
+        '<div class="row between" style="gap:6px"><span class="tiny" style="font-weight:800;color:#8a7443">예문</span>' +
+        '<span class="nowrap"><button class="btn xs" data-act="speak" data-text="' + esc(w.example) + '" data-rate="1">🔊 예문</button> ' +
+        '<button class="btn xs soft" data-act="speak" data-text="' + esc(w.example) + '" data-rate="0.6">🐢 느리게</button></span></div>' +
+        '<div class="en mt8">' + esc(w.example) + '</div>' +
+        (w.exampleKo ? '<div class="ko">' + esc(w.exampleKo) + '</div>' : '') +
+      '</div>' : '') +
+      (w.note ? '<div class="fc-note">' + esc(w.note) + '</div>' : '') +
+      '<div class="fc-hint">카드를 눌러 단어로 돌아가기</div>' +
+    '</div>' +
+  '</div></div>';
+
+  h += '<div class="fc-actions">' +
+    '<button class="btn" data-act="fc-learning" data-id="' + esc(w.id) + '">다시 볼래요</button>' +
+    '<button class="btn primary" data-act="fc-mastered" data-id="' + esc(w.id) + '">외웠어요</button>' +
+  '</div>';
+  h += '<div class="row mt12" style="gap:8px">' +
+    '<button class="btn grow sm" data-act="fc-prev">← 이전</button>' +
+    '<button class="btn grow sm" data-act="fc-next">다음 →</button>' +
+  '</div>';
+  h += '<p class="tiny muted center mt12">외웠어요 → <b>완료</b>, 다시 볼래요 → <b>복습중</b>으로 저장돼요. 모두 이 기기에 누적됩니다.</p>';
+  return h;
+}
+
+/* ---- quiz ---- */
+function buildQuiz(pool){
+  var usable = pool.filter(function(w){ return w.meaning && w.meaning.trim(); });
+  if (usable.length < 4) return null;
+  var picks = shuffle(usable).slice(0, Math.min(10, usable.length));
+  var meanings = uniq(WORD_LIST.map(function(w){ return w.meaning; }).filter(Boolean));
+  var qs = picks.map(function(w){
+    var others = shuffle(meanings.filter(function(m){ return m !== w.meaning; })).slice(0, 3);
+    while (others.length < 3) others.push('—');
+    var options = shuffle([w.meaning].concat(others));
+    return { id: w.id, options: options, answer: options.indexOf(w.meaning) };
+  });
+  return { qs: qs, i: 0, picked: -1, answered: false, correct: 0, finished: false };
+}
+
+function renderQuiz(pool){
+  if (!S.quiz) {
+    var h = '<div class="card">' +
+      '<h3 style="font-size:17px;color:var(--navy)">4지선다 뜻 맞추기</h3>' +
+      '<p class="small muted mt8">범위: <b>' + esc(scopeName()) + '</b>' + (S.reviewOnly ? ' · 복습 필요만' : '') + (S.favOnly ? ' · 즐겨찾기만' : '') + '<br>' +
+      '최대 10문제 · 틀린 단어는 자동으로 <b>복습중</b>이 돼요.</p>' +
+      '<button class="btn primary block mt16" data-act="quiz-start">' + (pool.length >= 4 ? '퀴즈 시작 (' + Math.min(10, pool.length) + '문제)' : '단어가 부족해요') + '</button>' +
+      (pool.length < 4 ? '<div class="notice warn mt12">이 범위에 단어가 4개 이상 있어야 퀴즈를 만들 수 있어요. 필터를 풀거나 다른 레슨을 골라 주세요.</div>' : '') +
+    '</div>';
+    return h;
+  }
+  var q = S.quiz;
+  if (q.finished) {
+    var total = q.qs.length;
+    var msg = q.correct === total ? '완벽해요! 🎉' : (q.correct >= Math.ceil(total * 0.7) ? '잘하고 있어요 👍' : '틀린 단어를 복습해 볼까요?');
+    var h2 = '<div class="card center">' +
+      '<div class="tiny muted">퀴즈 결과</div>' +
+      '<div style="font-size:34px;font-weight:800;color:var(--navy);margin-top:6px">' + q.correct + ' / ' + total + '</div>' +
+      '<div class="small mt8">' + msg + '</div>' +
+      '<div class="mt16">' +
+        '<button class="btn primary block" data-act="quiz-restart">같은 범위로 다시</button>' +
+        '<button class="btn block mt8" data-act="quiz-review">틀린 단어 다시 풀기</button>' +
+        '<button class="btn ghost block mt8" style="color:var(--navy);background:#fff;border-color:var(--line-2)" data-act="words-tab" data-tab="list">단어 목록 보기</button>' +
+      '</div>' +
+    '</div>';
+    return h2;
+  }
+  var cur = q.qs[q.i];
+  var w = WORDS[cur.id];
+  var p = getProg(w.id);
+  var h3 = '<div class="steps"><span class="tiny muted">문제 ' + (q.i + 1) + ' / ' + q.qs.length + '</span>' +
+    '<span class="tiny muted">정답 ' + q.correct + '</span></div>' +
+    '<div class="card">' +
+      '<div class="row between"><span class="badge ' + p.status + '">' + ST_LABEL[p.status] + '</span>' +
+      '<span class="tiny muted">' + esc(w.pos || '') + '</span></div>' +
+      '<div class="quiz-q mt8">' + esc(w.term) + '</div>' +
+      '<div class="q-options">';
+  cur.options.forEach(function(opt, i){
+    var cls = 'q-opt';
+    if (q.answered) {
+      if (i === cur.answer) cls += ' correct';
+      else if (i === q.picked) cls += ' wrong';
+      else cls += ' dim';
+    }
+    h3 += '<button class="' + cls + '" data-act="quiz-pick" data-idx="' + i + '">' +
+      '<span class="num">' + (i + 1) + '</span><span>' + esc(opt) + '</span></button>';
+  });
+  h3 += '</div>';
+  if (q.answered) {
+    var ok = q.picked === cur.answer;
+    h3 += '<div class="feedback ' + (ok ? 'ok' : 'bad') + '">' + (ok ? '⭕ 정답이에요.' : '❌ 정답은 “' + esc(cur.options[cur.answer]) + '”') +
+      (w.example ? '<div class="mt8" style="font-size:12.5px;opacity:.9">' + esc(w.example) + '</div>' : '') + '</div>' +
+      '<button class="btn primary block mt12" data-act="quiz-next">' + (q.i + 1 >= q.qs.length ? '결과 보기' : '다음 문제') + '</button>';
+  } else {
+    h3 += '<p class="tiny muted mt12 center">뜻을 골라 주세요.</p>';
+  }
+  h3 += '</div>';
+  return h3;
+}
+
+/* ---- 한글 → 영어 타이핑 ---- */
+/* Comparison is done on a normalized string: curly quotes and dashes are
+   folded, apostrophes are dropped (don't = dont), and every other mark
+   (, . ! ?) becomes a space, so punctuation never costs points. */
+function normTyping(s){
+  return String(s == null ? '' : s)
+    .replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'")
+    .replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .toLowerCase()
+    .replace(/['`\u00B4]/g, '')
+    .replace(/-/g, ' ')
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+/* Edit distance that also counts a swapped pair ("grasp" → "graps") as one
+   slip, which is what a fast thumb on the keyboard actually produces. */
+function levDist(a, b){
+  var m = a.length, n = b.length, i, j, d = [];
+  if (!m) return n;
+  if (!n) return m;
+  for (i = 0; i <= m; i++){ d[i] = [i]; }
+  for (j = 0; j <= n; j++){ d[0][j] = j; }
+  for (i = 1; i <= m; i++){
+    for (j = 1; j <= n; j++){
+      var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)){
+        d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+  }
+  return d[m][n];
+}
+/* 0..1 similarity of two single words. Plural/tense endings (item vs items,
+   postpone vs postponed) keep a high score instead of failing. */
+function wordSim(a, b){
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  var len = Math.max(a.length, b.length);
+  var sim = 1 - levDist(a, b) / len;
+  if (a.indexOf(b) === 0 || b.indexOf(a) === 0) {
+    var extra = Math.abs(a.length - b.length);
+    if (extra <= 3) sim = Math.max(sim, 0.93 - extra * 0.03);
+  }
+  return clamp(sim, 0, 1);
+}
+/* Score = 60% word matching + 40% letter similarity of the whole answer.
+   Word matching counts against both what the answer needs and what was typed,
+   so leaving words out or padding extra ones both lower the score. */
+function gradeTyping(typed, target){
+  var normT = normTyping(target), normS = normTyping(typed);
+  var tWords = normT ? normT.split(' ') : [];
+  var sWords = normS ? normS.split(' ') : [];
+  var shown = String(target == null ? '' : target).split(/\s+/).filter(function(x){ return x; });
+  var used = sWords.map(function(){ return false; });
+  var matchedT = 0, matchedS = 0;
+  var missing = [], near = [], extra = [];
+
+  var words = shown.map(function(word){
+    var nw = normTyping(word);
+    var row = { w: word, ok: false, sim: 0, typed: '' };
+    if (!nw) return row;
+    var best = -1, bi = -1;
+    sWords.forEach(function(sw, j){
+      if (used[j]) return;
+      var sim = wordSim(nw, sw);
+      if (sim > best) { best = sim; bi = j; }
+    });
+    if (bi >= 0 && best >= 0.6) {
+      used[bi] = true;
+      row.ok = best >= 0.999;
+      row.sim = best;
+      row.typed = sWords[bi];
+      matchedT += best;
+      if (!row.ok) near.push({ target: word, typed: sWords[bi], sim: best });
+      return row;
+    }
+    missing.push(word);
+    return row;
+  });
+
+  sWords.forEach(function(sw, j){
+    if (used[j]) { matchedS += 1; return; }
+    var best = 0;
+    tWords.forEach(function(tw){ var sim = wordSim(sw, tw); if (sim > best) best = sim; });
+    matchedS += best;
+    if (best < 0.6) extra.push(sw);
+  });
+
+  var recall = tWords.length ? matchedT / tWords.length : 0;
+  var precision = sWords.length ? matchedS / sWords.length : 0;
+  var wordScore = sWords.length ? (recall + precision) / 2 : 0;
+  var flatT = normT.replace(/ /g, ''), flatS = normS.replace(/ /g, '');
+  var charSim = 0;
+  if (flatT.length || flatS.length) {
+    charSim = 1 - levDist(flatS, flatT) / Math.max(flatT.length, flatS.length);
+  }
+  var p = (normS && normS === normT) ? 100 : Math.round(100 * (0.6 * wordScore + 0.4 * charSim));
+  return { pct: clamp(p, 0, 100), words: words, missing: missing, near: near, extra: uniq(extra), exact: normS === normT };
+}
+
+function typingSig(){
+  return S.typing.mode + '|' + S.scope + '|' + (S.reviewOnly ? 1 : 0) + '|' + (S.favOnly ? 1 : 0) + '|' + allLessons().length;
+}
+function typingItems(){
+  if (S.typing.mode === 'sentence') {
+    var L = S.scope === 'all' ? currentLesson() : getLesson(S.scope);
+    return (L.shadowing || []).map(function(it, i){
+      return {
+        key: L.id + '|sh|' + i,
+        ko: it.ko || '',
+        en: it.en || '',
+        stage: it.stage || ('문장 ' + (i + 1)),
+        lesson: lessonLabel(L),
+        wordId: null
+      };
+    }).filter(function(x){ return x.en && x.ko; });
+  }
+  return poolFor({ scope: S.scope, reviewOnly: S.reviewOnly, favOnly: S.favOnly })
+    .filter(function(w){ return w.term && w.meaning && String(w.meaning).trim(); })
+    .map(function(w){
+      return {
+        key: w.id,
+        ko: w.meaning,
+        en: w.term,
+        pos: w.pos || '',
+        stage: '',
+        lesson: lessonLabel(getLesson(w.lessonId)),
+        wordId: w.id,
+        w: w
+      };
+    });
+}
+function resetTyping(n){
+  S.typing.sig = typingSig();
+  S.typing.order = shuffle(Array.apply(null, { length: n }).map(function(_, i){ return i; }));
+  S.typing.i = 0;
+  S.typing.answer = '';
+  S.typing.result = null;
+  S.typing.hint = false;
+  S.typing.recorded = false;
+  S.typing.done = 0;
+  S.typing.good = 0;
+}
+function typingHintText(en){
+  return String(en || '').split(/\s+/).filter(function(x){ return x; }).map(function(w){
+    var clean = w.replace(/[^A-Za-z0-9'\u2019-]/g, '');
+    if (!clean) return '';
+    return clean.charAt(0) + new Array(clean.length).join('·');
+  }).filter(function(x){ return x; }).join(' ');
+}
+function typingResultHtml(it, res){
+  var tone = res.pct >= 85 ? 'var(--ok)' : (res.pct >= 60 ? 'var(--warn)' : 'var(--bad)');
+  var msg = res.pct >= 95 ? '완벽해요! 🎉' :
+            (res.pct >= 85 ? '정답 처리! 아주 좋아요 👍' :
+            (res.pct >= 60 ? '거의 다 왔어요. 표시한 부분만 고쳐 보세요.' : '원래 답을 보고 다시 한 번 써 볼까요?'));
+  var h = '<div class="type-result">' +
+    '<div class="center mt16"><div class="score-big" style="color:' + tone + '">' + res.pct + '<span class="pctmark">%</span></div>' +
+    '<div class="small mt8" style="color:' + tone + ';font-weight:700">' + msg + '</div></div>' +
+    '<div class="answer-box">' +
+      '<div class="tiny muted">원래 답</div>' +
+      '<div class="answer-en">' + res.words.map(function(x){
+        var cls = x.ok ? 'tw ok' : (x.sim >= 0.6 ? 'tw near' : 'tw miss');
+        return '<span class="' + cls + '">' + esc(x.w) + '</span>';
+      }).join(' ') + '</div>' +
+      '<div class="tool-row">' +
+        '<button class="btn sm" data-act="speak" data-text="' + esc(it.en) + '" data-rate="1">🔊 듣기</button>' +
+        '<button class="btn sm soft" data-act="speak" data-text="' + esc(it.en) + '" data-rate="0.6">🐢 느리게</button>' +
+      '</div>' +
+    '</div>';
+  if (S.typing.answer.trim()) {
+    h += '<div class="tiny muted mt8" style="word-break:break-word">내 답: ' + esc(S.typing.answer.trim()) + '</div>';
+  }
+  var notes = [];
+  if (res.near.length) {
+    notes.push('철자 확인: ' + res.near.map(function(x){
+      var clean = function(v){ return String(v).replace(/^[^A-Za-z0-9']+|[^A-Za-z0-9']+$/g, ''); };
+      return esc(clean(x.target)) + ' → ' + esc(clean(x.typed));
+    }).join(', '));
+  }
+  if (res.missing.length) {
+    notes.push('빠진 단어: ' + esc(res.missing.join(', ')));
+  }
+  if (res.extra.length) notes.push('더 쓴 단어: ' + esc(res.extra.join(', ')));
+  if (notes.length) h += '<div class="type-note">' + notes.join('<br>') + '</div>';
+  if (S.typing.mode === 'word' && it.w && it.w.example) {
+    h += '<div class="type-note"><b>예문</b> ' + esc(it.w.example) +
+      (it.w.exampleKo ? '<div class="tiny muted">' + esc(it.w.exampleKo) + '</div>' : '') + '</div>';
+  }
+  h += '<div class="row mt12" style="gap:8px">' +
+    '<button class="btn grow" data-act="type-retry">다시 쓰기</button>' +
+    '<button class="btn primary grow" data-act="type-next">다음 문제 →</button>' +
+  '</div></div>';
+  return h;
+}
+function renderTyping(){
+  var h = '<div class="chips">' +
+    [['word', '단어 쓰기'], ['sentence', '문장 쓰기']].map(function(t){
+      return '<button class="chip ' + (S.typing.mode === t[0] ? 'active' : '') + '" data-act="type-mode" data-id="' + t[0] + '">' + t[1] + '</button>';
+    }).join('') +
+  '</div>';
+
+  var items = typingItems();
+  if (S.typing.sig !== typingSig() || S.typing.order.length !== items.length) resetTyping(items.length);
+
+  if (!items.length) {
+    return h + emptyBox('⌨️',
+      S.typing.mode === 'sentence' ? '이 레슨에는 쓸 문장이 없어요' : '이 범위에 쓸 단어가 없어요',
+      S.typing.mode === 'sentence'
+        ? '쉐도잉 문장에 한글 해석이 있어야 문장 쓰기로 연습할 수 있어요. 다른 레슨을 골라 보세요.'
+        : (S.reviewOnly ? '모두 외웠거나 아직 학습 전이에요. 아래 필터를 풀어 보세요.' : '레슨을 추가하거나 범위를 바꿔 보세요.'));
+  }
+
+  var n = items.length;
+  if (S.typing.i >= n || S.typing.i < 0) S.typing.i = 0;
+  var it = items[S.typing.order[S.typing.i]] || items[0];
+  var res = S.typing.result;
+  var label = it.lesson + (it.stage ? ' · ' + it.stage : (it.pos ? ' · ' + it.pos : ''));
+  var badge = '';
+  if (S.typing.mode === 'sentence') {
+    badge = '<span class="badge stage">' + esc(it.stage || '문장') + '</span>';
+  } else {
+    var pst = getProg(it.wordId).status;
+    badge = '<span class="badge ' + pst + '">' + ST_LABEL[pst] + '</span>';
+  }
+
+  h += '<div class="row between small" style="margin:2px 2px 6px"><span class="muted">' +
+    esc(S.typing.mode === 'sentence' ? it.lesson : scopeName()) +
+    (S.typing.mode === 'sentence' ? ' · 문장 쓰기' : ' · 단어 쓰기') + '</span>' +
+    '<b>' + S.typing.good + ' / ' + S.typing.done + '</b></div>' + bar(pct(S.typing.good, S.typing.done), 'gold');
+
+  h += '<div class="steps mt12"><span class="tiny muted">' + esc(label) + '</span>' +
+    '<span class="n">' + (S.typing.i + 1) + ' / ' + n + '</span></div>';
+
+  h += '<div class="card" style="margin-bottom:10px">' +
+    '<div class="row between"><span>' + badge + '</span>' +
+      '<button class="btn xs ' + (S.typing.hint ? 'soft' : '') + '" data-act="type-hint">💡 첫 글자 힌트</button></div>' +
+    '<div class="typing-ko mt12">' + esc(it.ko) + '</div>' +
+    (S.typing.hint ? '<div class="type-hint">' + esc(typingHintText(it.en)) + '</div>' : '') +
+    '<label class="field"><span>' + (S.typing.mode === 'sentence' ? '영어 문장을 쓰세요' : '영어 단어·표현을 쓰세요') + '</span>' +
+      '<textarea id="typeAnswer" class="type-input" rows="2" placeholder="' +
+        (S.typing.mode === 'sentence' ? 'Type the English sentence' : 'Type the English word') + '"' +
+        ' autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done">' +
+        esc(S.typing.answer) + '</textarea></label>';
+
+  if (res) {
+    h += typingResultHtml(it, res);
+  } else {
+    h += '<button class="btn primary block mt12" data-act="type-check">확인</button>';
+  }
+  h += '</div>';
+
+  h += '<p class="tiny muted center mt12">' + (S.typing.mode === 'word'
+    ? '85% 이상이면 정답으로 기록되고, 그 아래는 복습중으로 남아요.'
+    : '한글 해석을 보고 영어 문장을 그대로 써 보세요. 채점은 점수만 매겨요.') + '</p>';
+  return h;
+}
+
+/* ---- word list ---- */
+function renderWordList(pool){
+  var h = '<div class="card flat" style="padding:12px">' +
+    '<input type="text" id="wordSearch" placeholder="단어·뜻 검색" value="' + esc(S.search) + '">' +
+    '<div class="row wrap" style="gap:6px;margin-top:10px">' +
+      [['all', '전체'], ['new', '미암기'], ['learning', '복습중'], ['mastered', '완료']].map(function(f){
+        return '<button class="chip ' + (S.statusFilter === f[0] ? 'active' : '') + '" data-act="set-status" data-id="' + f[0] + '">' + f[1] + '</button>';
+      }).join('') +
+    '</div>' +
+  '</div>' +
+  '<div id="wordListBody">' + wordListRows(pool) + '</div>';
+  return h;
+}
+function filteredList(pool){
+  var q = S.search.trim().toLowerCase();
+  return pool.filter(function(w){
+    if (S.statusFilter !== 'all' && getProg(w.id).status !== S.statusFilter) return false;
+    if (!q) return true;
+    return (w.term || '').toLowerCase().indexOf(q) >= 0 || (w.meaning || '').toLowerCase().indexOf(q) >= 0;
+  });
+}
+function wordListRows(pool){
+  var list = filteredList(pool);
+  var h = '<div class="row between" style="margin:0 4px 8px"><span class="tiny muted">' + list.length + '개 단어</span>' +
+    '<span class="tiny muted">✏️ 로 뜻·예문 수정</span></div>';
+  if (!list.length) {
+    return '<div class="card empty"><span class="em">🔍</span>조건에 맞는 단어가 없어요.</div>';
+  }
+  h += '<div class="card" style="padding:4px 14px">';
+  list.forEach(function(w){
+    var p = getProg(w.id);
+    h += '<div class="list-row">' +
+      '<div class="grow">' +
+        '<div class="row wrap" style="gap:6px"><span class="term">' + esc(w.term) + '</span>' +
+          '<span class="badge ' + p.status + '">' + ST_LABEL[p.status] + '</span>' +
+          (p.reviews ? '<span class="tiny muted">' + p.reviews + '회</span>' : '') +
+        '</div>' +
+        '<div class="mean">' + esc(w.meaning) + '</div>' +
+        '<div class="meta">' + esc(lessonLabel(getLesson(w.lessonId))) + ' · ' + esc(w.pos || '') + '</div>' +
+        (S.editId === w.id ? editPanel(w) : '') +
+      '</div>' +
+      '<button class="fav-btn ' + (p.fav ? 'on' : '') + '" data-act="fav" data-id="' + esc(w.id) + '" aria-label="즐겨찾기">' + (p.fav ? '★' : '☆') + '</button>' +
+      '<button class="btn-icon" data-act="edit" data-id="' + esc(w.id) + '" aria-label="수정">✏️</button>' +
+    '</div>';
+  });
+  h += '</div>';
+  return h;
+}
+function renderWordListBody(){
+  var body = $('#wordListBody');
+  if (!body) return;
+  var pool = poolFor({ scope: S.scope, reviewOnly: S.reviewOnly, favOnly: S.favOnly });
+  body.innerHTML = wordListRows(pool);
+}
+function editPanel(w){
+  return '<div style="margin-top:10px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#faf8f2">' +
+    '<label class="field" style="margin-top:0"><span>단어 / 표현</span><input type="text" id="editTerm" value="' + esc(w.term) + '"></label>' +
+    '<label class="field"><span>품사</span><input type="text" id="editPos" value="' + esc(w.pos || '') + '"></label>' +
+    '<label class="field"><span>뜻</span><input type="text" id="editMeaning" value="' + esc(w.meaning) + '"></label>' +
+    '<label class="field"><span>예문</span><textarea id="editExample" style="min-height:70px">' + esc(w.example || '') + '</textarea></label>' +
+    '<label class="field"><span>예문 해석</span><textarea id="editExampleKo" style="min-height:60px">' + esc(w.exampleKo || '') + '</textarea></label>' +
+    '<div class="row mt8" style="gap:8px">' +
+      '<button class="btn sm primary grow" data-act="edit-save" data-id="' + esc(w.id) + '">저장</button>' +
+      '<button class="btn sm grow" data-act="edit-cancel">취소</button>' +
+      '<button class="btn sm danger" data-act="edit-reset" data-id="' + esc(w.id) + '">되돌리기</button>' +
+    '</div>' +
+  '</div>';
+}
+
+/* ---------------- speaking ---------------- */
+function renderSpeaking(){
+  var L = S.scope === 'all' ? currentLesson() : getLesson(S.scope);
+  var h = '';
+  h += '<div class="seg">' +
+    [['shadow', '쉐도잉'], ['qa', 'Q&A 롤플레이']].map(function(t){
+      return '<button data-act="speak-tab" data-tab="' + t[0] + '" class="' + (S.speakTab === t[0] ? 'active' : '') + '">' + t[1] + '</button>';
+    }).join('') +
+  '</div>';
+  h += '<div class="chips">';
+  allLessons().forEach(function(item){
+    var cnt = (S.speakTab === 'shadow' ? (item.shadowing || []).length : (item.qa || []).length);
+    if (!cnt) return;
+    h += '<button class="chip ' + (S.scope === item.id ? 'active' : '') + '" data-act="set-scope" data-id="' + esc(item.id) + '">' +
+      esc(lessonLabel(item)) + ' · ' + esc(item.title) + '</button>';
+  });
+  h += '</div>';
+
+  var items = (S.speakTab === 'shadow' ? (L.shadowing || []) : (L.qa || []));
+  if (!items.length) {
+    h += emptyBox('🎧', S.speakTab === 'shadow' ? '이 레슨에는 따라 말할 문장이 없어요' : '이 레슨에는 롤플레이 질문이 없어요',
+      '레슨 탭에서 새 대본을 추가하면 문장 연습이 자동으로 만들어져요.');
+    $('#view-speaking').innerHTML = h;
+    return;
+  }
+  var idx = S.speakTab === 'shadow' ? S.shadowIdx : S.qaIdx;
+  idx = clamp(idx, 0, items.length - 1);
+  if (S.speakTab === 'shadow') S.shadowIdx = idx; else S.qaIdx = idx;
+
+  var done = 0;
+  items.forEach(function(_, i){ if (getSpeak(L.id, S.speakTab, i).count > 0) done++; });
+  h += '<div class="row between small" style="margin:2px 2px 6px"><span class="muted">' + esc(lessonLabel(L)) + ' ' + (S.speakTab === 'shadow' ? '쉐도잉' : 'Q&amp;A') + ' 진행</span>' +
+    '<b>' + done + ' / ' + items.length + '</b></div>' + bar(pct(done, items.length), 'gold');
+
+  h += '<div class="mt12">' + (S.speakTab === 'shadow' ? shadowCard(L, items[idx], idx, items.length) : qaCard(L, items[idx], idx, items.length)) + '</div>';
+
+  h += '<div class="row mt12" style="gap:8px">' +
+    '<button class="btn grow" data-act="sp-step" data-dir="-1">← 이전</button>' +
+    '<button class="btn grow" data-act="sp-step" data-dir="1">다음 →</button>' +
+  '</div>';
+  h += '<p class="tiny muted center mt12">녹음은 이 기기에만 임시로 남고 저장되지 않아요. 아이폰은 https 주소에서 열 때 마이크가 열립니다.</p>';
+
+  $('#view-speaking').innerHTML = h;
+  restoreAudio();
+}
+
+function speakTools(text){
+  var t = esc(text);
+  return '<div class="tool-row">' +
+    '<button class="btn sm" data-act="speak" data-text="' + t + '" data-rate="1">🔊 보통 1.0x</button>' +
+    '<button class="btn sm soft" data-act="speak" data-text="' + t + '" data-rate="0.6">🐢 느린 0.6x</button>' +
+  '</div>';
+}
+function recPanel(key, target){
+  var k = esc(key), t = esc(target);
+  var noStt = sttUnsupportedText();
+  return '<div class="rec-box">' +
+    '<div class="tiny muted">🎧 내 목소리로 연습</div>' +
+    '<div class="rec-status" data-rec-status="' + k + '"></div>' +
+    '<div class="tool-row" style="margin-top:8px">' +
+      '<button class="btn sm" data-act="rec" data-key="' + k + '" data-rec-btn="' + k + '">🎙 녹음</button>' +
+      '<button class="btn sm soft" data-act="stt" data-key="' + k + '" data-target="' + t + '"' + (noStt ? ' title="' + esc(noStt) + '"' : '') + '>📝 말한 내용 확인</button>' +
+    '</div>' +
+    '<audio controls preload="metadata" playsinline webkit-playsinline data-audio="' + k + '" hidden></audio>' +
+    '<div class="stt-out" data-stt="' + k + '" hidden></div>' +
+    '<details><summary>타이핑으로 확인하기</summary><div class="det-body">' +
+      '<textarea data-type="' + k + '" placeholder="영어 문장을 입력해 보세요" style="min-height:76px"></textarea>' +
+      '<button class="btn sm soft mt8" data-act="typing-check" data-key="' + k + '" data-target="' + t + '">일치율 확인</button>' +
+      '<div class="mt8" data-typing-out="' + k + '"></div>' +
+    '</div></details>' +
+  '</div>';
+}
+function shadowCard(L, it, idx, len){
+  var key = L.id + '|shadow|' + idx;
+  var rec = getSpeak(L.id, 'shadow', idx);
+  var h = '<div class="speak-card">' +
+    '<div class="row between"><span class="badge stage">' + esc(it.stage) + '</span>' +
+      '<span class="tiny muted">' + (idx + 1) + ' / ' + len + (rec.count ? ' · ' + rec.count + '회' + (rec.last ? ' · 최근 ' + esc(rec.last.slice(5)) : '') : '') + '</span></div>' +
+    '<div class="speak-en mt12">' + esc(it.en) + '</div>' +
+    (it.ko ? '<div class="speak-ko">' + esc(it.ko) + '</div>' : '') +
+    speakTools(it.en) +
+    (it.tip ? '<div class="speak-tip">💡 ' + esc(it.tip) + '</div>' : '') +
+    recPanel(key, it.en) +
+    '<button class="btn ' + (rec.count ? 'ok' : 'primary') + ' block mt12" data-act="check" data-kind="shadow" data-idx="' + idx + '">' +
+      (rec.count ? '✅ 한 번 더 말했어요 (' + rec.count + '회)' : '✅ 따라 말했어요') + '</button>' +
+  '</div>';
+  return h;
+}
+function qaCard(L, it, idx, len){
+  var key = L.id + '|qa|' + idx;
+  var rec = getSpeak(L.id, 'qa', idx);
+  var h = '<div class="speak-card">' +
+    '<div class="row between"><span class="badge stage">질문 ' + (idx + 1) + '</span>' +
+      '<span class="tiny muted">' + (idx + 1) + ' / ' + len + (rec.count ? ' · ' + rec.count + '회' + (rec.last ? ' · 최근 ' + esc(rec.last.slice(5)) : '') : '') + '</span></div>' +
+    '<div class="speak-en mt12">' + esc(it.q) + '</div>' +
+    (it.ko ? '<div class="speak-ko">' + esc(it.ko) + '</div>' : '') +
+    '<div class="tool-row">' +
+      '<button class="btn sm" data-act="speak" data-text="' + esc(it.q) + '" data-rate="1">🔊 질문 듣기</button>' +
+      '<button class="btn sm soft" data-act="speak" data-text="' + esc(it.q) + '" data-rate="0.6">🐢 느린 질문</button>' +
+    '</div>' +
+    '<details data-open="' + esc(key) + '|hints"' + (S.openDetails[key + '|hints'] ? ' open' : '') + '><summary>핵심 키워드 힌트</summary><div class="det-body">' +
+      (it.hints || []).map(function(k){ return '<span class="kw">' + esc(k) + '</span>'; }).join('') +
+    '</div></details>' +
+    '<details data-open="' + esc(key) + '|answer"' + (S.openDetails[key + '|answer'] ? ' open' : '') + '><summary>모범 답변 보기</summary><div class="det-body">' +
+      '<div style="font-weight:600;line-height:1.6">' + esc(it.answer) + '</div>' +
+      (it.answerKo ? '<div class="small muted mt8">' + esc(it.answerKo) + '</div>' : '') +
+      (it.tip ? '<div class="speak-tip mt12">💡 ' + esc(it.tip) + '</div>' : '') +
+      '<div class="tool-row">' +
+        '<button class="btn sm" data-act="speak" data-text="' + esc(it.answer) + '" data-rate="1">🔊 답변 듣기</button>' +
+        '<button class="btn sm soft" data-act="speak" data-text="' + esc(it.answer) + '" data-rate="0.6">🐢 느린 답변</button>' +
+      '</div>' +
+      '<div class="tiny muted mt8">키워드를 보며 먼저 말하고, 답변과 비교해 보세요.</div>' +
+    '</div></details>' +
+    recPanel(key, it.answer) +
+    '<button class="btn ' + (rec.count ? 'ok' : 'primary') + ' block mt12" data-act="check" data-kind="qa" data-idx="' + idx + '">' +
+      (rec.count ? '✅ 한 번 더 답했어요 (' + rec.count + '회)' : '✅ 답해 봤어요') + '</button>' +
+  '</div>';
+  return h;
+}
+
+/* ---------------- lessons & settings ---------------- */
+function renderLessons(){
+  var ov = overallStats();
+  var h = '';
+  h += '<div class="tiles">' +
+    '<div class="tile"><div class="v">' + ov.total + '</div><div class="k">전체 단어</div></div>' +
+    '<div class="tile"><div class="v">' + ov.rate + '<small>%</small></div><div class="k">암기율</div></div>' +
+    '<div class="tile"><div class="v">' + ov.spDone + '</div><div class="k">스피킹 연습</div></div>' +
+  '</div>';
+
+  h += '<div class="section-head"><h2>내 레슨</h2><span class="side">' + allLessons().length + '개</span></div>';
+  allLessons().forEach(function(L){
+    var s = lessonStats(L);
+    var active = L.id === state.settings.lastLesson;
+    h += '<div class="lesson-card' + (active ? ' active' : '') + '">' +
+      '<div class="row between" style="align-items:flex-start;gap:8px">' +
+        '<div class="grow">' +
+          '<div class="row wrap" style="gap:6px"><span class="badge gold">' + esc(L.tag || '') + '</span>' +
+            (active ? '<span class="badge mastered">학습 중</span>' : '') +
+            (L.custom ? '<span class="badge new">직접 추가</span>' : '') + '</div>' +
+          '<div class="lesson-title mt8">' + esc(L.title) + '</div>' +
+          '<div class="lesson-sub">' + esc(L.date || '') + ' · 단어 ' + s.total + ' · 암기 ' + s.rate + '% · 스피킹 ' + s.speakingTotal + '/' + s.speakingCount + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mt8">' + bar(s.rate) + '</div>' +
+      '<div class="row mt12" style="gap:8px">' +
+        '<button class="btn sm primary grow" data-act="select-lesson" data-id="' + esc(L.id) + '">이 레슨으로 학습</button>' +
+        '<button class="btn sm" data-act="lesson-words" data-id="' + esc(L.id) + '">단어</button>' +
+        (L.custom ? '<button class="btn sm danger" data-act="delete-lesson" data-id="' + esc(L.id) + '">삭제</button>' : '') +
+      '</div>' +
+    '</div>';
+  });
+
+  if (!S.showAdd) {
+    h += '<button class="btn gold block mt8" data-act="add-open">＋ 새 레슨 추가 (대본 붙여넣기)</button>';
+  } else {
+    h += renderAddForm();
+  }
+
+  /* backup */
+  h += '<div class="section-head"><h2>데이터</h2><span class="side">백업 · 복원</span></div>';
+  h += '<div class="card flat" style="padding:0">' +
+    '<details><summary>데이터 백업 · 불러오기</summary><div class="det-body">' +
+      '<p class="tiny muted">학습 기록과 직접 추가한 레슨을 JSON 파일로 저장해요. 새 버전을 받거나 기기를 바꿀 때 이 파일을 불러오면 기록이 이어집니다.</p>' +
+      '<div class="row wrap mt8" style="gap:8px">' +
+        '<button class="btn sm primary" data-act="export">⬇︎ JSON 내보내기</button>' +
+        '<button class="btn sm" data-act="copy-export">📋 복사</button>' +
+      '</div>' +
+      '<textarea id="exportBox" readonly placeholder="내보내기를 누르면 여기에 백업 데이터가 보여요." style="min-height:90px;margin-top:10px;font-size:12px"></textarea>' +
+      '<div class="divider"></div>' +
+      '<p class="tiny muted">불러오기: 백업 파일을 고르거나, 복사해 둔 JSON을 붙여넣으세요. 기존 기록과 합쳐집니다(중복은 최신 기록 유지).</p>' +
+      '<button class="btn sm block mt8" data-act="pick-import">📁 파일에서 가져오기</button>' +
+      '<input type="file" id="importFile" accept=".json,application/json,text/plain" hidden>' +
+      '<textarea id="importText" placeholder="백업한 JSON을 붙여넣으세요" style="min-height:90px;margin-top:10px;font-size:12px"></textarea>' +
+      '<button class="btn sm block mt8" data-act="import-text">붙여넣은 데이터 불러오기</button>' +
+      '<div id="importMsg" class="mt8"></div>' +
+    '</div></details>' +
+    '<details><summary>사용 안내</summary><div class="det-body">' +
+      '<p><b>홈 화면에 추가</b><br>사파리에서 이 파일을 연 뒤 공유 버튼 → ‘홈 화면에 추가’를 누르면 앱처럼 아이콘으로 열 수 있어요.</p>' +
+      '<p class="mt8"><b>발음 듣기</b><br>아이폰 사파리는 무음 모드에서 소리가 나지 않을 수 있어요. 벨소리 스위치를 켜 주세요.</p>' +
+      '<p class="mt8"><b>녹음·음성인식</b><br>마이크는 https 주소에서 열 때만 허용됩니다. 파일을 직접 열면 녹음이 막힐 수 있고, 이때는 타이핑 연습으로 대신할 수 있어요.</p>' +
+      '<p class="mt8"><b>저장</b><br>기록은 이 브라우저에만 저장됩니다. 사파리 기록을 지우면 함께 사라지니 가끔 백업해 주세요.</p>' +
+    '</div></details>' +
+  '</div>';
+
+  h += '<div class="section-head"><h2>기록 초기화</h2></div>';
+  h += '<div class="card flat">' +
+    '<p class="tiny muted">모든 단어 상태·즐겨찾기·스피킹 기록과 직접 추가한 레슨이 지워집니다. 되돌릴 수 없어요.</p>' +
+    '<button class="btn danger block mt8" data-act="reset-all">모든 학습 기록 지우기</button>' +
+  '</div>';
+
+  $('#view-lessons').innerHTML = h;
+}
+
+function renderAddForm(){
+  var a = S.add;
+  var h = '<div class="card">' +
+    '<div class="row between"><h3 style="font-size:17px;color:var(--navy)">새 레슨 추가</h3>' +
+      '<button class="btn xs" data-act="add-cancel">닫기</button></div>' +
+    '<p class="tiny muted mt8">회의 대본이나 스크립트를 붙여넣으면 문장을 나누고 주요 단어·표현을 자동으로 뽑아 드려요. 뜻은 직접 고칠 수 있어요.</p>' +
+    '<label class="field"><span>레슨 제목</span>' +
+      '<input type="text" id="addTitle" placeholder="예: 주간 무역 회의 (12/7)" value="' + esc(a ? a.title : '') + '"></label>' +
+    '<label class="field"><span>날짜</span>' +
+      '<input type="date" id="addDate" value="' + esc(a && a.date ? a.date : todayStr()) + '"></label>' +
+    '<label class="field"><span>대본 텍스트</span>' +
+      '<textarea id="addText" placeholder="영어 회의 대본을 그대로 붙여넣으세요." style="min-height:170px">' + esc(a ? a.text : '') + '</textarea></label>' +
+    '<button class="btn primary block mt12" data-act="add-analyze">문장 나누고 단어 뽑기</button>';
+
+  if (a && a.items && a.items.length) {
+    h += '<div class="divider"></div>' +
+      '<div class="row between"><b class="small" style="color:var(--navy)">추출된 단어 ' + a.items.length + '개</b>' +
+      '<span class="tiny muted">뜻은 비워 두면 나중에 채울 수 있어요</span></div>' +
+      '<p class="tiny muted mt8">문장 ' + a.sentences.length + '개를 나눴어요. 이 중 ' + Math.min(8, a.sentences.length) + '개로 쉐도잉 연습도 만들어요.</p>';
+    a.items.forEach(function(it, i){
+      h += '<div class="preview-item">' +
+        '<div class="row between"><span class="term">' + esc(it.term) + ' <span class="tiny muted">' + esc(it.pos) + '</span></span>' +
+          '<label class="tiny muted nowrap" style="display:flex;align-items:center;gap:5px"><input type="checkbox" data-act="add-toggle" data-idx="' + i + '" ' + (it.include ? 'checked' : '') + ' style="width:auto"> 포함</label></div>' +
+        '<input type="text" data-preview-meaning="' + i + '" placeholder="뜻 (한국어)" value="' + esc(it.meaning) + '">' +
+        (it.example ? '<div class="tiny muted mt8" style="line-height:1.45">' + esc(it.example) + '</div>' : '') +
+      '</div>';
+    });
+    h += '<button class="btn gold block mt12" data-act="add-save">이 레슨 저장하기</button>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* ---------------- export / import ---------------- */
+function exportPayload(){
+  return {
+    app: 'english-study',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    progress: state.progress,
+    speaking: state.speaking,
+    customLessons: state.customLessons,
+    edits: state.edits,
+    settings: state.settings,
+    activity: state.activity
+  };
+}
+function buildExport(){
+  var json = JSON.stringify(exportPayload(), null, 1);
+  S.exportJson = json;
+  var box = $('#exportBox');
+  if (box) { box.value = json; box.hidden = false; box.select(); }
+  try {
+    var blob = new Blob([json], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'english-study-backup-' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    toast('백업 파일을 만들었어요. 저장되지 않으면 복사해 두세요.');
+  } catch (e) {
+    toast('파일 저장이 막혀 있어요. 아래 복사 버튼을 눌러 주세요.');
+  }
+}
+function copyExport(){
+  if (!S.exportJson) buildExport();
+  var text = S.exportJson || '';
+  if (!text) return;
+  var done = function(){ toast('백업 데이터를 복사했어요.'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(function(){ legacyCopy(text) ? done() : toast('복사가 막혔어요. 칸을 길게 눌러 직접 복사해 주세요.'); });
+  } else {
+    legacyCopy(text) ? done() : toast('복사가 막혔어요. 칸을 길게 눌러 직접 복사해 주세요.');
+  }
+}
+function legacyCopy(text){
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
+function mergeSpeaking(incoming){
+  Object.keys(incoming).forEach(function(lid){
+    var src = incoming[lid] || {};
+    if (!state.speaking[lid]) state.speaking[lid] = { shadow: {}, qa: {} };
+    ['shadow', 'qa'].forEach(function(kind){
+      var m = src[kind]; if (!m) return;
+      Object.keys(m).forEach(function(idx){
+        var inc = m[idx] || {};
+        var cur = state.speaking[lid][kind][idx] || { count: 0, last: null };
+        cur.count = Math.max(cur.count, parseInt(inc.count, 10) || 0);
+        if (inc.last && (!cur.last || inc.last > cur.last)) cur.last = inc.last;
+        state.speaking[lid][kind][idx] = cur;
+      });
+    });
+  });
+}
+function mergeActivity(incoming){
+  Object.keys(incoming).forEach(function(d){
+    var v = parseInt(incoming[d], 10) || 0;
+    state.activity[d] = Math.max(state.activity[d] || 0, v);
+  });
+}
+function mergeCustomLessons(incoming){
+  var added = 0;
+  var builtins = {};
+  LESSONS.forEach(function(L){ builtins[L.id] = 1; });
+  var existing = {};
+  state.customLessons.forEach(function(L){ existing[L.id] = 1; });
+  (incoming || []).forEach(function(L, i){
+    if (!L || typeof L !== 'object' || !Array.isArray(L.words)) return;
+    var id = L.id ? String(L.id) : ('c' + Date.now().toString(36) + i);
+    if (builtins[id] || existing[id]) return;
+    var words = L.words.filter(function(w){ return w && w.term; }).map(function(w){
+      return { term: String(w.term), pos: w.pos || guessPos(String(w.term)), meaning: w.meaning || '',
+        example: w.example || '', exampleKo: w.exampleKo || '', note: w.note || '' };
+    });
+    if (!words.length) return;
+    var shadowing = Array.isArray(L.shadowing) ? L.shadowing.filter(function(s){ return s && s.en; }) : [];
+    var qa = Array.isArray(L.qa) ? L.qa.filter(function(q){ return q && q.q; }) : [];
+    state.customLessons.push({
+      id: id,
+      title: String(L.title || '가져온 레슨'),
+      date: String(L.date || todayStr()),
+      tag: String(L.tag || ('Lesson ' + (allLessons().length + 1))),
+      summary: String(L.summary || '가져온 레슨'),
+      custom: true,
+      words: words,
+      shadowing: shadowing.length ? shadowing : buildCustomShadowing(splitSentences(words.map(function(w){ return w.example; }).join(' '))),
+      qa: qa
+    });
+    existing[id] = 1;
+    added++;
+  });
+  return added;
+}
+function applyImport(text){
+  var data;
+  try { data = JSON.parse(text); }
+  catch (e) { return { ok: false, msg: 'JSON을 읽지 못했어요. 백업 파일 내용 전체를 붙여넣었는지 확인해 주세요.' }; }
+  if (!data || typeof data !== 'object') return { ok: false, msg: '형식이 맞지 않아요.' };
+
+  var merged = 0;
+  if (data.progress && typeof data.progress === 'object') {
+    Object.keys(data.progress).forEach(function(id){
+      var inc = normalizeProg(data.progress[id]);
+      var cur = state.progress[id];
+      if (!cur) { state.progress[id] = inc; merged++; return; }
+      var rank = { new: 0, learning: 1, mastered: 2 };
+      if (rank[inc.status] > rank[cur.status]) cur.status = inc.status;
+      cur.reviews = Math.max(cur.reviews, inc.reviews);
+      cur.correct = Math.max(cur.correct, inc.correct);
+      cur.wrong = Math.max(cur.wrong, inc.wrong);
+      cur.fav = cur.fav || inc.fav;
+      if (inc.last && (!cur.last || inc.last > cur.last)) cur.last = inc.last;
+      merged++;
+    });
+  }
+  if (data.speaking && typeof data.speaking === 'object') mergeSpeaking(data.speaking);
+  if (data.activity && typeof data.activity === 'object') mergeActivity(data.activity);
+  if (data.edits && typeof data.edits === 'object') {
+    Object.keys(data.edits).forEach(function(id){
+      if (!state.edits[id]) state.edits[id] = data.edits[id];
+    });
+  }
+  var lessonsIn = []
+    .concat(Array.isArray(data.customLessons) ? data.customLessons : [])
+    .concat(Array.isArray(data.lessons) ? data.lessons : []);
+  var addedLessons = mergeCustomLessons(lessonsIn);
+  if (!merged && !addedLessons && !data.speaking) {
+    return { ok: false, msg: '불러올 학습 기록을 찾지 못했어요.' };
+  }
+  rebuildIndex();
+  save();
+  render();
+  return { ok: true, msg: '불러왔어요. 단어 ' + merged + '개 기록' + (addedLessons ? ', 레슨 ' + addedLessons + '개' : '') + '를 합쳤습니다.' };
+}
+function readImportFile(file){
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var res = applyImport(String(reader.result || ''));
+    var msg = $('#importMsg');
+    if (msg) msg.innerHTML = '<div class="notice ' + (res.ok ? 'ok' : 'warn') + '">' + esc(res.msg) + '</div>';
+    if (res.ok) toast('백업을 불러왔어요.');
+  };
+  reader.onerror = function(){
+    var msg = $('#importMsg');
+    if (msg) msg.innerHTML = '<div class="notice warn">파일을 읽지 못했어요.</div>';
+  };
+  reader.readAsText(file);
+}
+
+/* ---------------- render dispatcher ---------------- */
+function render(){
+  renderTop();
+  ['home', 'words', 'speaking', 'lessons'].forEach(function(t){
+    var el = $('#view-' + t);
+    if (el) el.hidden = (t !== S.tab);
+  });
+  if (S.tab === 'home') renderHome();
+  else if (S.tab === 'words') renderWords();
+  else if (S.tab === 'speaking') renderSpeaking();
+  else renderLessons();
+}
+function go(tab){
+  if (REC.mr && REC.mr.state === 'recording') stopRec(true);
+  if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  S.tab = tab;
+  if (tab === 'words' || tab === 'speaking') {
+    if (S.scope === 'all' && tab === 'speaking') S.scope = state.settings.lastLesson || 'l1';
+  }
+  render();
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- navigation helpers ---------------- */
+function setScope(id){
+  S.scope = id;
+  S.quiz = null;
+  S.shadowIdx = 0;
+  S.qaIdx = 0;
+  S.fc.sig = '';
+  S.typing.sig = '';
+  render();
+}
+function startQuizFromPool(pool){
+  var q = buildQuiz(pool);
+  if (!q) { toast('단어가 4개 이상 있어야 퀴즈를 만들 수 있어요.'); return; }
+  S.quiz = q;
+  render();
+}
+function advanceCard(){
+  if (!S.fc.ids.length) return;
+  S.fc.i = (S.fc.i + 1) % S.fc.ids.length;
+  S.fc.back = false;
+}
+
+/* ---------------- click handling ---------------- */
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var el = t.closest('[data-act]');
+  if (!el) return;
+  var act = el.getAttribute('data-act');
+  var id = el.getAttribute('data-id');
+  var key = el.getAttribute('data-key');
+  var idx = parseInt(el.getAttribute('data-idx'), 10);
+
+  switch (act) {
+    /* navigation */
+    case 'words-tab':
+      S.wordsTab = el.getAttribute('data-tab');
+      S.editId = null;
+      render();
+      break;
+    case 'speak-tab':
+      S.speakTab = el.getAttribute('data-tab');
+      render();
+      break;
+    case 'set-scope':
+      setScope(id);
+      break;
+    case 'toggle-review':
+      S.reviewOnly = !S.reviewOnly;
+      S.quiz = null;
+      S.fc.sig = '';
+      S.typing.sig = '';
+      render();
+      break;
+    case 'toggle-fav':
+      S.favOnly = !S.favOnly;
+      S.quiz = null;
+      S.fc.sig = '';
+      S.typing.sig = '';
+      render();
+      break;
+    case 'set-status':
+      S.statusFilter = id;
+      render();
+      break;
+
+    /* home shortcuts */
+    case 'home-words':
+      S.wordsTab = 'flash';
+      S.scope = state.settings.lastLesson || 'l1';
+      S.reviewOnly = false;
+      S.favOnly = false;
+      go('words');
+      break;
+    case 'home-speaking':
+      S.scope = state.settings.lastLesson || 'l1';
+      go('speaking');
+      break;
+    case 'go-review':
+      S.reviewOnly = true;
+      S.favOnly = false;
+      S.scope = 'all';
+      S.fc.sig = '';
+      S.quiz = null;
+      S.wordsTab = 'flash';
+      go('words');
+      break;
+    case 'go-quiz':
+      S.reviewOnly = false;
+      S.favOnly = false;
+      S.scope = 'all';
+      S.wordsTab = 'quiz';
+      S.quiz = null;
+      go('words');
+      break;
+    case 'go-list':
+      S.wordsTab = 'list';
+      S.scope = 'all';
+      go('words');
+      break;
+    case 'go-shadow':
+      S.scope = state.settings.lastLesson || 'l1';
+      S.speakTab = 'shadow';
+      go('speaking');
+      break;
+    case 'go-qa':
+      S.scope = state.settings.lastLesson || 'l1';
+      S.speakTab = 'qa';
+      go('speaking');
+      break;
+
+    /* flashcards */
+    case 'fc-flip':
+      S.fc.back = !S.fc.back;
+      render();
+      break;
+    case 'fc-mastered':
+    case 'fc-learning': {
+      var wid = id || S.fc.ids[S.fc.i];
+      if (!wid) break;
+      var wasReview = S.reviewOnly;
+      setStatus(wid, act === 'fc-mastered' ? 'mastered' : 'learning');
+      S.fc.back = false;
+      if (wasReview) {
+        S.fc.ids = S.fc.ids.filter(function(x){ return x !== wid; });
+        if (S.fc.i >= S.fc.ids.length) S.fc.i = 0;
+      } else {
+        advanceCard();
+      }
+      render();
+      toast(act === 'fc-mastered' ? '완료로 표시했어요.' : '복습중으로 표시했어요.');
+      break;
+    }
+    case 'fc-prev':
+      if (S.fc.ids.length) { S.fc.i = (S.fc.i - 1 + S.fc.ids.length) % S.fc.ids.length; S.fc.back = false; }
+      render();
+      break;
+    case 'fc-next':
+      advanceCard();
+      render();
+      break;
+    case 'fav': {
+      if (!id) break;
+      var p = ensureProg(id);
+      p.fav = !p.fav;
+      save();
+      render();
+      break;
+    }
+
+    /* quiz */
+    case 'quiz-start':
+      startQuizFromPool(poolFor({ scope: S.scope, reviewOnly: S.reviewOnly, favOnly: S.favOnly }));
+      break;
+    case 'quiz-pick': {
+      if (!S.quiz || S.quiz.answered || isNaN(idx)) break;
+      var curq = S.quiz.qs[S.quiz.i];
+      if (!curq) break;
+      var correct = idx === curq.answer;
+      S.quiz.picked = idx;
+      S.quiz.answered = true;
+      if (correct) S.quiz.correct += 1;
+      recordQuiz(curq.id, correct);
+      render();
+      break;
+    }
+    case 'quiz-next':
+      if (!S.quiz) break;
+      if (S.quiz.i + 1 >= S.quiz.qs.length) S.quiz.finished = true;
+      else { S.quiz.i += 1; S.quiz.picked = -1; S.quiz.answered = false; }
+      render();
+      break;
+    case 'quiz-restart':
+      S.quiz = null;
+      startQuizFromPool(poolFor({ scope: S.scope, reviewOnly: S.reviewOnly, favOnly: S.favOnly }));
+      break;
+    case 'quiz-review':
+      S.reviewOnly = true;
+      S.quiz = null;
+      startQuizFromPool(poolFor({ scope: S.scope, reviewOnly: true, favOnly: S.favOnly }));
+      break;
+
+    /* 한글 → 영어 타이핑 */
+    case 'type-mode':
+      S.typing.mode = el.getAttribute('data-id') === 'sentence' ? 'sentence' : 'word';
+      S.typing.sig = '';
+      render();
+      break;
+    case 'type-hint':
+      S.typing.hint = !S.typing.hint;
+      render();
+      break;
+    case 'type-check': {
+      var typeBox = document.getElementById('typeAnswer');
+      if (typeBox) S.typing.answer = typeBox.value;
+      var tItems = typingItems();
+      if (!tItems.length) break;
+      var tIt = tItems[S.typing.order[S.typing.i]] || tItems[0];
+      if (!tIt) break;
+      var typed = String(S.typing.answer || '');
+      if (!typed.trim()) {
+        toast('답을 입력한 뒤 확인을 눌러 주세요.');
+        if (typeBox) { try { typeBox.focus(); } catch (e) {} }
+        break;
+      }
+      var graded = gradeTyping(typed, tIt.en);
+      S.typing.result = graded;
+      if (!S.typing.recorded) {
+        S.typing.recorded = true;
+        S.typing.done += 1;
+        if (graded.pct >= 85) S.typing.good += 1;
+        if (S.typing.mode === 'word' && tIt.wordId) recordQuiz(tIt.wordId, graded.pct >= 85);
+        else { logActivity(1); save(); }
+      }
+      render();
+      toast('일치율 ' + graded.pct + '% · ' + (graded.pct >= 85
+        ? (S.typing.mode === 'word' ? '정답으로 기록했어요.' : '아주 좋아요!')
+        : (S.typing.mode === 'word' ? '복습중으로 남겨 둘게요.' : '원래 답과 비교해 보세요.')));
+      break;
+    }
+    case 'type-retry': {
+      S.typing.answer = '';
+      S.typing.result = null;
+      S.typing.recorded = false;
+      render();
+      var againBox = document.getElementById('typeAnswer');
+      if (againBox) { try { againBox.focus(); } catch (e) {} }
+      break;
+    }
+    case 'type-next': {
+      var nextItems = typingItems();
+      if (nextItems.length) S.typing.i = (S.typing.i + 1) % nextItems.length;
+      S.typing.answer = '';
+      S.typing.result = null;
+      S.typing.hint = false;
+      S.typing.recorded = false;
+      render();
+      window.scrollTo(0, 0);
+      break;
+    }
+
+    /* list editing */
+    case 'edit':
+      S.editId = (S.editId === id) ? null : id;
+      render();
+      break;
+    case 'edit-cancel':
+      S.editId = null;
+      render();
+      break;
+    case 'edit-reset':
+      delete state.edits[id];
+      rebuildIndex();
+      save();
+      S.editId = null;
+      render();
+      toast('원래 내용으로 되돌렸어요.');
+      break;
+    case 'edit-save': {
+      var w = WORDS[id];
+      if (!w) break;
+      var term = ($('#editTerm') || {}).value || '';
+      var meaning = ($('#editMeaning') || {}).value || '';
+      term = term.trim(); meaning = meaning.trim();
+      if (!term || !meaning) { toast('단어와 뜻은 꼭 입력해 주세요.'); break; }
+      state.edits[id] = {
+        term: term,
+        pos: (($('#editPos') || {}).value || '').trim(),
+        meaning: meaning,
+        example: (($('#editExample') || {}).value || '').trim(),
+        exampleKo: (($('#editExampleKo') || {}).value || '').trim()
+      };
+      rebuildIndex();
+      save();
+      S.editId = null;
+      render();
+      toast('수정했어요.');
+      break;
+    }
+
+    /* speaking */
+    case 'speak':
+      speak(el.getAttribute('data-text'), parseFloat(el.getAttribute('data-rate')) || 1);
+      break;
+    case 'sp-step': {
+      var dir = parseInt(el.getAttribute('data-dir'), 10) || 1;
+      var L = S.scope === 'all' ? currentLesson() : getLesson(S.scope);
+      var arr = (S.speakTab === 'shadow' ? (L.shadowing || []) : (L.qa || []));
+      if (!arr.length) break;
+      if (S.speakTab === 'shadow') S.shadowIdx = (S.shadowIdx + dir + arr.length) % arr.length;
+      else S.qaIdx = (S.qaIdx + dir + arr.length) % arr.length;
+      render();
+      break;
+    }
+    case 'check': {
+      var L2 = S.scope === 'all' ? currentLesson() : getLesson(S.scope);
+      var kind = el.getAttribute('data-kind');
+      var i2 = parseInt(el.getAttribute('data-idx'), 10);
+      if (!L2 || isNaN(i2)) break;
+      markSpoken(L2.id, kind, i2);
+      render();
+      toast('연습 기록을 저장했어요 (' + getSpeak(L2.id, kind, i2).count + '회)');
+      break;
+    }
+    case 'rec': {
+      if (!key) break;
+      if (REC.mr && REC.key === key && REC.mr.state === 'recording') stopRec();
+      else startRec(key);
+      break;
+    }
+    case 'stt': {
+      if (!key) break;
+      startSTT(key, el.getAttribute('data-target') || '');
+      break;
+    }
+    case 'typing-check': {
+      if (!key) break;
+      var ta = document.querySelector('[data-type="' + key + '"]');
+      var outEl = document.querySelector('[data-typing-out="' + key + '"]');
+      if (!outEl) break;
+      var typed = ta ? ta.value : '';
+      var target = el.getAttribute('data-target') || '';
+      if (!typed.trim()) { outEl.innerHTML = '<div class="tiny muted">문장을 입력한 뒤 확인을 눌러 주세요.</div>'; break; }
+      outEl.innerHTML = matchHtml(typed, target);
+      logActivity(1);
+      save();
+      break;
+    }
+
+    /* lessons */
+    case 'add-open':
+      S.showAdd = true;
+      S.add = S.add || null;
+      render();
+      break;
+    case 'add-cancel':
+      S.showAdd = false;
+      S.add = null;
+      render();
+      break;
+    case 'add-analyze': {
+      var title = ($('#addTitle') || {}).value || '';
+      var date = ($('#addDate') || {}).value || todayStr();
+      var text = ($('#addText') || {}).value || '';
+      if (!text.trim() || text.trim().length < 60) {
+        toast('대본을 60자 이상 붙여넣어 주세요.');
+        break;
+      }
+      var res = extractLesson(text, 24);
+      S.add = {
+        title: title.trim() || ('새 레슨 ' + koreanDate(new Date())),
+        date: date,
+        text: text,
+        sentences: res.sentences,
+        items: res.items
+      };
+      render();
+      toast('문장 ' + res.sentences.length + '개, 단어 ' + res.items.length + '개를 뽑았어요.');
+      break;
+    }
+    case 'add-toggle': {
+      if (!S.add || isNaN(idx) || !S.add.items[idx]) break;
+      S.add.items[idx].include = !S.add.items[idx].include;
+      break;
+    }
+    case 'add-save': {
+      if (!S.add) break;
+      var a = S.add;
+      var title2 = ($('#addTitle') ? $('#addTitle').value : a.title) || a.title;
+      var date2 = ($('#addDate') ? $('#addDate').value : a.date) || a.date;
+      a.items.forEach(function(it, i){
+        var inp = document.querySelector('[data-preview-meaning="' + i + '"]');
+        if (inp) it.meaning = inp.value.trim();
+      });
+      var chosen = a.items.filter(function(it){ return it.include; });
+      if (chosen.length < 1) { toast('저장할 단어를 하나 이상 선택해 주세요.'); break; }
+      var newId = 'c' + Date.now().toString(36);
+      var words = chosen.map(function(it){
+        return {
+          term: it.term,
+          pos: it.pos,
+          meaning: it.meaning || '(뜻을 직접 입력하세요)',
+          example: it.example || '',
+          exampleKo: it.exampleKo || '',
+          note: it.note || ''
+        };
+      });
+      var shadowing = buildCustomShadowing(a.sentences);
+      var L = {
+        id: newId,
+        title: String(title2).trim() || a.title,
+        date: String(date2),
+        tag: 'Lesson ' + (allLessons().length + 1),
+        summary: '직접 추가한 대본 · 문장 ' + a.sentences.length + '개',
+        custom: true,
+        words: words,
+        shadowing: shadowing,
+        qa: []
+      };
+      state.customLessons.push(L);
+      state.settings.lastLesson = L.id;
+      rebuildIndex();
+      save();
+      S.showAdd = false;
+      S.add = null;
+      S.scope = L.id;
+      S.wordsTab = 'list';
+      S.fc.sig = '';
+      S.tab = 'words';
+      render();
+      window.scrollTo(0, 0);
+      toast('레슨을 저장했어요. 단어 ' + words.length + '개, 연습 문장 ' + shadowing.length + '개.');
+      break;
+    }
+    case 'select-lesson':
+    case 'lesson-words': {
+      var lid = id || 'l1';
+      state.settings.lastLesson = lid;
+      S.scope = lid;
+      S.fc.sig = '';
+      S.typing.sig = '';
+      S.shadowIdx = 0;
+      S.qaIdx = 0;
+      save();
+      if (act === 'lesson-words') { S.wordsTab = 'flash'; go('words'); }
+      else { render(); toast(getLesson(lid).title + ' 레슨으로 바꿨어요.'); }
+      break;
+    }
+    case 'delete-lesson': {
+      var target = getLesson(id);
+      if (!target || !target.custom) break;
+      if (!window.confirm('“' + target.title + '” 레슨을 삭제할까요? 이 레슨의 단어와 기록도 함께 사라져요.')) break;
+      state.customLessons = state.customLessons.filter(function(x){ return x.id !== id; });
+      if (state.speaking[id]) delete state.speaking[id];
+      Object.keys(state.progress).forEach(function(wid){ if (wid.indexOf(id + '::') === 0) delete state.progress[wid]; });
+      Object.keys(state.edits).forEach(function(wid){ if (wid.indexOf(id + '::') === 0) delete state.edits[wid]; });
+      if (state.settings.lastLesson === id) state.settings.lastLesson = (allLessons()[0] || {}).id || 'l1';
+      if (S.scope === id) S.scope = state.settings.lastLesson;
+      rebuildIndex();
+      save();
+      render();
+      toast('레슨을 삭제했어요.');
+      break;
+    }
+
+    /* backup */
+    case 'export':
+      buildExport();
+      break;
+    case 'copy-export':
+      copyExport();
+      break;
+    case 'pick-import': {
+      var f = $('#importFile');
+      if (f) {
+        f.onchange = function(){ readImportFile(f.files && f.files[0]); };
+        f.click();
+      }
+      break;
+    }
+    case 'import-text': {
+      var ta2 = $('#importText');
+      var msg2 = $('#importMsg');
+      if (!ta2) break;
+      if (!ta2.value.trim()) { if (msg2) msg2.innerHTML = '<div class="notice warn">붙여넣은 내용이 없어요.</div>'; break; }
+      var res2 = applyImport(ta2.value);
+      var msgEl = $('#importMsg');
+      if (msgEl) msgEl.innerHTML = '<div class="notice ' + (res2.ok ? 'ok' : 'warn') + '">' + esc(res2.msg) + '</div>';
+      if (res2.ok) toast('백업을 불러왔어요.');
+      break;
+    }
+
+    /* reset */
+    case 'reset-all':
+      if (!window.confirm('모든 학습 기록과 직접 추가한 레슨을 지웁니다. 되돌릴 수 없어요. 계속할까요?')) break;
+      if (!window.confirm('정말 지울까요? 마지막 확인이에요.')) break;
+      state = defaultState();
+      S.scope = 'l1';
+      S.quiz = null;
+      S.editId = null;
+      S.fc = { ids: [], i: 0, back: false, sig: '' };
+      S.typing = { mode: S.typing.mode, sig: '', order: [], i: 0, answer: '', result: null, hint: false, recorded: false, done: 0, good: 0 };
+      rebuildIndex();
+      save();
+      render();
+      toast('모든 기록을 지웠어요.');
+      break;
+  }
+});
+
+/* tab bar */
+$all('.tab').forEach(function(btn){
+  btn.addEventListener('click', function(){ go(btn.getAttribute('data-tab')); });
+});
+
+/* keep <details> open state across re-render for Q&A */
+document.addEventListener('toggle', function(e){
+  var d = e.target;
+  if (!d || !d.getAttribute) return;
+  var key = d.getAttribute('data-open');
+  if (!key) return;
+  if (d.open) S.openDetails[key] = true;
+  else delete S.openDetails[key];
+}, true);
+
+/* pause audio when leaving the page */
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden) {
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    if (REC.mr && REC.mr.state === 'recording') stopRec(true);
+  }
+});
+
+/* ---------------- locked lessons: crypto helpers ---------------- */
+var UNLOCK_STORE = 'englishStudyApp.unlock.v1';
+
+function b64ToBytes(b64){
+  var bin = atob(String(b64).replace(/\s+/g, ''));
+  var out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesToB64(bytes){
+  var b = (bytes instanceof Uint8Array) ? bytes : new Uint8Array(bytes);
+  var s = '';
+  for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s);
+}
+/* iOS password fields may turn curly quotes into straight ones (or back),
+   so the password is normalized the same way when encrypting and unlocking. */
+function normPassword(s){
+  return String(s == null ? '' : s)
+    .replace(/[\u201C\u201D\u201E\u201F]/g, '"')
+    .replace(/[\u2018\u2019\u201A\u201B]/g, "'");
+}
+function deriveLessonKey(password, saltBytes, iterations){
+  var raw = new TextEncoder().encode(normPassword(password));
+  return crypto.subtle.importKey('raw', raw, 'PBKDF2', false, ['deriveKey']).then(function(base){
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: saltBytes, iterations: iterations, hash: 'SHA-256' },
+      base,
+      { name: 'AES-GCM', length: 256 },
+      true,
+      ['decrypt']
+    );
+  });
+}
+function decryptLessonPayload(key){
+  return crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: b64ToBytes(ENCRYPTED_LESSONS.iv) },
+    key,
+    b64ToBytes(ENCRYPTED_LESSONS.data)
+  ).then(function(plain){
+    return JSON.parse(new TextDecoder('utf-8').decode(plain));
+  });
+}
+function applyLessonPayload(d){
+  LESSONS = (d && Array.isArray(d.lessons)) ? d.lessons : [];
+  PHRASES = (d && Array.isArray(d.phrases)) ? d.phrases : [];
+  MINI_DICT = (d && d.dict && typeof d.dict === 'object') ? d.dict : {};
+}
+function unlockLessonData(password){
+  if (!(window.crypto && window.crypto.subtle)) return Promise.reject(new Error('no webcrypto'));
+  var salt = b64ToBytes(ENCRYPTED_LESSONS.salt);
+  return deriveLessonKey(password, salt, ENCRYPTED_LESSONS.iter).then(function(key){
+    return decryptLessonPayload(key).then(function(data){
+      return { key: key, data: data };
+    });
+  });
+}
+function exportRawKey(key){
+  return crypto.subtle.exportKey('raw', key).then(function(raw){
+    return bytesToB64(new Uint8Array(raw));
+  });
+}
+function importRawKey(b64){
+  return crypto.subtle.importKey('raw', b64ToBytes(b64), { name: 'AES-GCM' }, true, ['decrypt']);
+}
+
+/* ---------------- lock screen ---------------- */
+var lockEl = null, appEl = null, pwEl = null, errEl = null, keepEl = null, eyeEl = null, unlockBtnEl = null;
+
+function setLockError(msg){
+  if (!errEl) return;
+  if (msg) { errEl.textContent = msg; errEl.classList.add('show'); }
+  else { errEl.textContent = ''; errEl.classList.remove('show'); }
+}
+function revealApp(){
+  if (lockEl) lockEl.style.display = 'none';
+  if (appEl) appEl.hidden = false;
+}
+function submitUnlock(){
+  if (!pwEl || !unlockBtnEl) return;
+  var pw = pwEl.value;
+  if (!pw) { setLockError('비밀번호를 입력해 주세요.'); pwEl.focus(); return; }
+  unlockBtnEl.disabled = true;
+  unlockBtnEl.textContent = '확인 중…';
+  unlockLessonData(pw).then(function(res){
+    applyLessonPayload(res.data);
+    if (keepEl && keepEl.checked) {
+      return exportRawKey(res.key).then(function(b64){
+        try { localStorage.setItem(UNLOCK_STORE, b64); } catch (e) {}
+      }, function(){});
+    }
+    try { localStorage.removeItem(UNLOCK_STORE); } catch (e) {}
+  }).then(function(){
+    setLockError('');
+    pwEl.value = '';
+    revealApp();
+    unlockBtnEl.disabled = false;
+    unlockBtnEl.textContent = '잠금 해제';
+    init();
+  }).catch(function(e){
+    console.warn('unlock failed', e);
+    setLockError('비밀번호가 올바르지 않습니다.');
+    pwEl.value = '';
+    unlockBtnEl.disabled = false;
+    unlockBtnEl.textContent = '잠금 해제';
+    try { pwEl.focus(); } catch (_) {}
+  });
+}
+function lockNow(){
+  try { localStorage.removeItem(UNLOCK_STORE); } catch (e) {}
+  LESSONS = []; PHRASES = []; MINI_DICT = {};
+  try { location.reload(); } catch (e) {}
+}
+
+/* ---------------- boot ---------------- */
+function boot(){
+  lockEl = document.getElementById('lockScreen');
+  appEl = document.getElementById('appRoot');
+  pwEl = document.getElementById('lockPw');
+  errEl = document.getElementById('lockErr');
+  keepEl = document.getElementById('lockKeep');
+  eyeEl = document.getElementById('lockEye');
+  unlockBtnEl = document.getElementById('lockUnlock');
+
+  var form = document.getElementById('lockForm');
+  if (form) form.addEventListener('submit', function(e){ e.preventDefault(); submitUnlock(); });
+  if (eyeEl) eyeEl.addEventListener('click', function(){
+    var hidden = pwEl.type === 'password';
+    pwEl.type = hidden ? 'text' : 'password';
+    eyeEl.textContent = hidden ? '🙈' : '👁️';
+    eyeEl.setAttribute('aria-label', hidden ? '비밀번호 숨기기' : '비밀번호 보기');
+    try { pwEl.focus(); } catch (e) {}
+  });
+  if (pwEl) pwEl.addEventListener('input', function(){ setLockError(''); });
+  var lockBtn = document.getElementById('lockNowBtn');
+  if (lockBtn) lockBtn.addEventListener('click', lockNow);
+
+  if (!(window.crypto && window.crypto.subtle)) {
+    setLockError('이 브라우저에서는 암호화 기능을 사용할 수 없습니다. HTTPS 주소로 접속해 주세요.');
+    if (unlockBtnEl) unlockBtnEl.disabled = true;
+    return;
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(UNLOCK_STORE); } catch (e) {}
+  if (saved) {
+    importRawKey(saved).then(function(key){
+      return decryptLessonPayload(key);
+    }).then(function(data){
+      applyLessonPayload(data);
+      revealApp();
+      init();
+    }).catch(function(){
+      try { localStorage.removeItem(UNLOCK_STORE); } catch (_) {}
+      if (lockEl) lockEl.style.display = 'flex';
+      setTimeout(function(){ try { if (pwEl) pwEl.focus(); } catch (e) {} }, 150);
+    });
+    return;
+  }
+  if (lockEl) lockEl.style.display = 'flex';
+  setTimeout(function(){ try { if (pwEl) pwEl.focus(); } catch (e) {} }, 150);
+}
+
+/* ---------------- init ---------------- */
+function init(){
+  loadState();
+  rebuildIndex();
+  state.settings.lastLesson = state.settings.lastLesson || 'l1';
+  S.scope = state.settings.lastLesson;
+  if (!LESSON_MAP[S.scope]) S.scope = allLessons()[0].id;
+  S.openDetails = {};
+  initTTS();
+  render();
+}
+boot();
+</script>
+</body>
+</html>
