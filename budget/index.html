@@ -384,6 +384,8 @@ input,select,textarea{font:inherit;color:inherit}
 /* ── stats ── */
 .statrow{display:flex;gap:8px;margin-top:12px}
 .stat{flex:1;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px 13px;box-shadow:var(--shadow)}
+.stat.tap{cursor:pointer}
+.stat.tap:active{transform:scale(.985);opacity:.85}
 .stat .k{font-size:10.5px;color:var(--ink-3);font-weight:700;white-space:nowrap}
 .stat .v{font-family:"JetBrains Mono",monospace;font-size:17px;font-weight:600;letter-spacing:-.04em;margin-top:3px;white-space:nowrap;overflow:hidden}
 .stat .v small{font-size:11px;color:var(--ink-3);font-family:Pretendard,sans-serif;margin-left:1px;white-space:nowrap}
@@ -487,7 +489,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206124048">
+<meta name="mg-build" content="20261206125040">
 </head>
 <body>
 
@@ -704,9 +706,9 @@ body.locked .app{display:none}
     </div>
 
     <div class="statrow">
-      <div class="stat"><div class="k">총 지출</div><div class="v"><span id="statTotal">0</span><small>원</small></div></div>
-      <div class="stat"><div class="k">총 수입</div><div class="v"><span id="statIncome">0</span><small>원</small></div></div>
-      <div class="stat"><div class="k">수지</div><div class="v"><span id="statNet">0</span><small>원</small></div></div>
+      <div class="stat tap" data-stat="expense"><div class="k">총 지출</div><div class="v"><span id="statTotal">0</span><small>원</small></div></div>
+      <div class="stat tap" data-stat="income"><div class="k">총 수입</div><div class="v"><span id="statIncome">0</span><small>원</small></div></div>
+      <div class="stat tap" data-stat="balance"><div class="k">수지</div><div class="v"><span id="statNet">0</span><small>원</small></div></div>
     </div>
 
     <div class="sec">
@@ -759,10 +761,16 @@ body.locked .app{display:none}
     </div>
   </section>
 
+  <section id="view-money" hidden>
+    <div class="periodbar" style="margin-bottom:10px"><div class="pbtn" style="width:100%;justify-content:center">💰 내 소비에 맞춘 돈 공부</div></div>
+    <div id="moneyBody"></div>
+  </section>
+
   <nav class="tabbar">
     <button type="button" data-tab="home" class="on"><span class="ti">📒</span><span>내역</span></button>
     <button type="button" data-tab="add"><span class="ti">✏️</span><span>기록</span></button>
     <button type="button" data-tab="stats"><span class="ti">📊</span><span>분석</span></button>
+    <button type="button" data-tab="money"><span class="ti">💰</span><span>돈정보</span></button>
   </nav>
 
   <button class="fab" type="button" id="fabAdd" aria-label="기록 추가">＋</button>
@@ -831,6 +839,15 @@ body.locked .app{display:none}
     <span class="cpname" id="cpName">카테고리</span>
   </div>
   <div id="cpBody"></div>
+</div>
+
+<!-- 지표 상세 페이지 -->
+<div class="catpage" id="statPage">
+  <div class="cphead">
+    <button class="cpback" type="button" id="statBack">‹</button>
+    <span class="cpname" id="statName">상세</span>
+  </div>
+  <div id="statBody"></div>
 </div>
 
 <!-- 카테고리 전체 목록 -->
@@ -1692,6 +1709,230 @@ function openGroupList(group){
   el("listModal").hidden = false;
 }
 
+
+function addDays(dstr, n){
+  var d = parseDate(dstr);
+  d.setDate(d.getDate() + n);
+  return isoDate(d);
+}
+
+function statChart(list){
+  var n = Math.max(1, dayDiff(ana.from, ana.to) + 1);
+  var start = parseDate(ana.from);
+  if(n <= 35){
+    var arr = new Array(n).fill(0);
+    list.forEach(function(e){ if(e.amount <= 0) return; var idx = Math.round((parseDate(e.date) - start) / 86400000); if(idx >= 0 && idx < n) arr[idx] += e.amount; });
+    var max = Math.max.apply(null, arr.concat([1]));
+    return '<div class="bars">' + arr.map(function(v, i){
+      var h = v ? Math.max(6, Math.round(v / max * 92)) : 3;
+      var dd = new Date(start.getTime()); dd.setDate(dd.getDate() + i);
+      var lab = ((dd.getDate() % 5 === 0) || i === 0) ? dd.getDate() : "";
+      return '<div class="bcol"><div class="bar' + (v ? '' : ' zero') + '" style="height:' + h + 'px"></div><span class="blab">' + lab + '</span></div>';
+    }).join("") + '</div>';
+  }
+  if(n <= 120){
+    var weeks = Math.ceil(n / 7), arr2 = new Array(weeks).fill(0);
+    list.forEach(function(e){ if(e.amount <= 0) return; var idx = Math.round((parseDate(e.date) - start) / 86400000); if(idx >= 0 && idx < n) arr2[Math.floor(idx / 7)] += e.amount; });
+    var wmax = Math.max.apply(null, arr2.concat([1]));
+    return '<div class="trendrow">' + arr2.map(function(v, i){
+      var h = v ? Math.max(6, Math.round(v / wmax * 92)) : 3;
+      return '<div class="tcol"><span class="tval">' + (v ? compact(v) : '') + '</span><div class="tbar" style="height:' + h + 'px;' + (v ? '' : 'background:var(--line)') + '"></div><span class="tlab">' + (i + 1) + '주</span></div>';
+    }).join("") + '</div>';
+  }
+  var mons = [], cur = monthOf(ana.from), last = monthOf(ana.to);
+  while(cur <= last && mons.length < 36){ mons.push(cur); cur = addMonths(cur, 1); }
+  var vals = mons.map(function(mk){ return sum(list.filter(function(e){ return monthOf(e.date) === mk; })); });
+  var mmax = Math.max.apply(null, vals.concat([1]));
+  return '<div class="trendrow">' + mons.map(function(mk, i){
+    var v = vals[i], h = v ? Math.max(6, Math.round(v / mmax * 92)) : 3;
+    return '<div class="tcol"><span class="tval">' + (v ? compact(v) : '') + '</span><div class="tbar" style="height:' + h + 'px;' + (v ? '' : 'background:var(--line)') + '"></div><span class="tlab">' + parseInt(mk.slice(5,7),10) + '월</span></div>';
+  }).join("") + '</div>';
+}
+
+function statAnalysis(kind, list, total, prevTotal, days, all){
+  var out = [];
+  if(kind === "balance"){
+    var inc = sum(incomesOf(all)), exp = sum(expensesOf(all)), bal = inc - exp;
+    var rate = inc > 0 ? Math.round(bal / inc * 100) : null;
+    out.push("이 기간 수입은 " + won(inc) + "원, 지출은 " + won(exp) + "원으로 수지는 " + (bal >= 0 ? "+" : "-") + won(Math.abs(bal)) + "원이에요.");
+    if(rate !== null){
+      out.push("수입의 " + rate + "%가 남았어요. " + (rate >= 30 ? "아주 좋은 편이에요. 남는 돈 중 일부를 비상금과 노후 준비로 옮겨 보세요." : (rate >= 10 ? "나쁘지 않아요. 월급날 다음 날 자동이체로 10%를 먼저 떼어 두면 남는 돈이 꾸준히 늘어요." : "지출이 수입의 대부분이에요. 고정비와 반복 지출부터 점검해 보세요.")));
+    }
+    var f2 = sum(expensesOf(all).filter(function(e){ return groupOf(e.category) === "fixed"; }));
+    if(exp > 0) out.push("지출 중 고정비가 " + Math.round(f2 / exp * 100) + "%예요. " + (f2 / exp > 0.5 ? "절반을 넘으면 매달 부담이 커지니 통신·보험·구독처럼 줄일 수 있는 항목을 확인해 보세요." : "안정적인 편이에요."));
+    return out;
+  }
+  var avg = Math.round(total / days);
+  var by = groupByCat(list);
+  out.push("이 기간 " + list.length + "건, 모두 " + won(total) + "원이에요. 하루 평균 " + won(avg) + "원이에요.");
+  if(by.length && total > 0) out.push("가장 큰 몫은 " + catOf(by[0].k).n + "(" + won(by[0].amt) + "원, " + Math.round(by[0].amt / total * 100) + "%)이에요.");
+  if(prevTotal > 0){
+    var pct = Math.round((total - prevTotal) / prevTotal * 100);
+    out.push("지난 같은 기간(" + won(prevTotal) + "원)보다 " + (pct >= 0 ? "▲ " + pct + "% 늘었어요." : "▼ " + Math.abs(pct) + "% 줄었어요."));
+  }
+  var byDay = {};
+  list.forEach(function(e){ byDay[e.date] = (byDay[e.date] || 0) + e.amount; });
+  var maxD = Object.keys(byDay).sort(function(a, b){ return byDay[b] - byDay[a]; })[0];
+  if(maxD && list.length > 1) out.push("가장 많이 쓴 날은 " + parseInt(maxD.slice(5,7),10) + "월 " + parseInt(maxD.slice(8,10),10) + "일(" + won(byDay[maxD]) + "원)이에요.");
+  var expAll = sum(expensesOf(all));
+  if(kind === "fixed" && expAll > 0){
+    var share = Math.round(total / expAll * 100);
+    out.push("고정비가 전체 지출의 " + share + "%예요. " + (share > 50 ? "50%를 넘으면 매달 나가는 돈의 부담이 커져요. 통신·보험·구독처럼 조정할 수 있는 항목부터 확인해 보세요." : "50% 이하라 안정적이에요. 남는 돈은 저축으로 돌리기 좋아요."));
+  }else if(kind === "living" && expAll > 0){
+    out.push("생활비는 전체 지출의 " + Math.round(total / expAll * 100) + "%예요. 줄이기 가장 쉬운 항목이라, 한 달 목표를 정해 두면 효과가 바로 보여요.");
+  }else if(kind === "special" && expAll > 0){
+    out.push("특별비는 전체 지출의 " + Math.round(total / expAll * 100) + "%예요. 경조사·여행처럼 몰려서 나가는 돈이라 미리 따로 모아 두면 부담이 줄어요.");
+  }
+  return out;
+}
+
+var STAT_BACK = "stats";
+function openStatPage(kind){
+  var all = rangeEntries();
+  var days = Math.max(1, dayDiff(ana.from, ana.to) + 1);
+  var prevFrom = addDays(ana.from, -days), prevTo = addDays(ana.from, -1);
+  var prevAll = ENTRIES.filter(function(e){ return e.date >= prevFrom && e.date <= prevTo; });
+  var list, title, prevTotal = 0, isIncome = false;
+  if(kind === "income"){ list = incomesOf(all); prevTotal = sum(incomesOf(prevAll)); title = "총 수입"; isIncome = true; }
+  else if(kind === "expense"){ list = expensesOf(all); prevTotal = sum(expensesOf(prevAll)); title = "총 지출"; }
+  else if(kind === "balance"){ list = expensesOf(all); title = "수지"; }
+  else { list = expensesOf(all).filter(function(e){ return groupOf(e.category) === kind; }); prevTotal = sum(expensesOf(prevAll).filter(function(e){ return groupOf(e.category) === kind; })); title = (GROUPMAP[kind] ? GROUPMAP[kind].n : "") + " 지출"; }
+
+  var total = sum(list);
+  var big, sub;
+  if(kind === "balance"){
+    var inc = sum(incomesOf(all)), exp = sum(expensesOf(all)), bal = inc - exp;
+    big = (bal >= 0 ? "+" : "-") + won(Math.abs(bal)) + "원";
+    sub = esc(periodText()) + " · 수입 " + won(inc) + "원 · 지출 " + won(exp) + "원";
+  }else{
+    big = won(total) + "원";
+    var pctTxt = "";
+    if(prevTotal > 0){
+      var pct = Math.round((total - prevTotal) / prevTotal * 100);
+      pctTxt = " · 지난 같은 기간 " + (pct >= 0 ? "▲ " + pct + "%" : "▼ " + Math.abs(pct) + "%");
+    }
+    sub = esc(periodText()) + " · " + list.length + "건" + pctTxt;
+  }
+
+  var sorted = list.slice().sort(function(a, b){
+    if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return (a.time || "") < (b.time || "") ? 1 : -1;
+  });
+  var rows = sorted.slice(0, 80).map(function(e){
+    var c = catOf(e.category);
+    return '<div class="cpline" data-id="' + esc(e.id) + '"><span class="cpd">' + esc(e.date.slice(5).replace("-", ".")) + '</span>' +
+      '<span class="cpm">' + esc(e.merchant) + '</span>' +
+      '<span class="cpa">' + (isIncome ? "+" : "") + won(e.amount) + '</span></div>';
+  }).join("") || '<div style="font-size:12px;color:var(--ink-3)">이 기간에는 기록이 없어요</div>';
+
+  var by = groupByCat(list), top = by.slice(0, 6), bmax = top.length ? top[0].amt : 1;
+  var catHtml = "";
+  if(kind !== "income" && top.length){
+    catHtml = '<div class="cpcard"><div style="font-size:11px;font-weight:800;color:var(--ink-3);margin-bottom:8px">어디에 썼나</div>' +
+      top.map(function(o){
+        var c = catOf(o.k), w = Math.round(o.amt / bmax * 100);
+        return '<div style="display:flex;align-items:center;gap:7px;margin:7px 0">' +
+          '<span style="font-size:12px;flex:0 0 76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + c.e + " " + c.n + '</span>' +
+          '<span style="flex:1;height:7px;border-radius:99px;background:var(--paper-2);overflow:hidden;min-width:14px"><i style="display:block;height:100%;width:' + w + '%;background:' + c.c + '"></i></span>' +
+          '<span style="font-family:JBM,monospace;font-size:11px;white-space:nowrap;flex:0 0 auto">' + won(o.amt) + '</span></div>';
+      }).join("") + '</div>';
+  }
+
+  var notes = statAnalysis(kind, list, total, prevTotal, days, all);
+  var noteHtml = '<div class="cpcard"><div style="font-size:11px;font-weight:800;color:var(--ink-3);margin-bottom:6px">🐷 몽글의 해석</div>' +
+    notes.map(function(x){ return '<div style="font-size:12px;line-height:1.7;color:var(--ink-2);margin:4px 0">· ' + esc(x) + '</div>'; }).join("") + '</div>';
+
+  el("statName").textContent = title;
+  el("statBody").innerHTML =
+    '<div class="cpcard"><div class="cpbig">' + big + '</div><div class="cpsub">' + sub + '</div></div>' +
+    '<div class="cpcard">' + statChart(list) + '</div>' +
+    catHtml + noteHtml +
+    '<div class="cpcard"><div style="font-size:11px;font-weight:800;color:var(--ink-3);margin-bottom:4px">내역' + (sorted.length > 80 ? ' · 최근 80건' : '') + '</div>' + rows + '</div>';
+  el("statPage").classList.add("show");
+  el("statPage").scrollTop = 0;
+}
+
+function closeStatPage(){
+  var p = el("statPage");
+  if(p) p.classList.remove("show");
+}
+
+function renderMoney(){
+  var box = el("moneyBody");
+  if(!box) return;
+  var to = todayStr(), from = addDays(to, -89);
+  var all = ENTRIES.filter(function(e){ return e.date >= from && e.date <= to; });
+  var exp = sum(expensesOf(all)), inc = sum(incomesOf(all));
+  var rate = inc > 0 ? Math.round((inc - exp) / inc * 100) : null;
+  var byG = {fixed:0, special:0, living:0};
+  expensesOf(all).forEach(function(e){ var g = groupOf(e.category); byG[g] = (byG[g] || 0) + e.amount; });
+  var gtot = byG.fixed + byG.special + byG.living || 1;
+  var byCat = groupByCat(expensesOf(all));
+  var topCat = byCat[0] ? catOf(byCat[0].k) : null;
+  var rules = 0;
+  Object.keys(RULES || {}).forEach(function(k){ if(RULES[k] && RULES[k].active) rules++; });
+
+  var tips = [];
+  if(exp > 0){
+    var gs = Math.round(byG.fixed / exp * 100);
+    tips.push("고정비가 지출의 " + gs + "%예요. " + (gs > 50 ? "절반을 넘으면 매달 나가는 돈의 부담이 커요. 통신·보험·구독을 하나씩 점검해 보세요." : "안정적인 편이에요. 이대로 유지하면서 남는 돈을 저축으로 돌려 보세요."));
+  }
+  if(rate !== null) tips.push("저축률은 " + rate + "%예요. " + (rate >= 30 ? "훌륭해요. 남는 돈을 비상금 → 노후 순서로 나눠 담아 보세요." : (rate >= 10 ? "월급날 다음 날 자동이체로 10%만 먼저 떼어 두면 훨씬 수월해져요." : "지출이 수입을 거의 따라가고 있어요. 먼저 새는 돈부터 찾아보는 게 좋아요.")));
+  if(topCat) tips.push("가장 많이 쓴 건 " + topCat.n + "이에요. 여기서 10%만 줄이면 최근 90일 기준 약 " + won(Math.round(byCat[0].amt * 0.1)) + "원이 남아요.");
+  if(rules) tips.push("매달 반복으로 등록된 항목이 " + rules + "개 있어요. 실제로 계속 나가는지 한 번씩 확인해 보세요.");
+
+  box.innerHTML =
+    '<div class="sec"><h2>📊 내 소비 요약</h2><div class="card">' +
+      '<div style="font-size:11px;color:var(--ink-3)">최근 90일</div>' +
+      '<div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap">' +
+        '<div><div style="font-size:10.5px;color:var(--ink-3)">수입</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700">' + won(inc) + '</div></div>' +
+        '<div><div style="font-size:10.5px;color:var(--ink-3)">지출</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700">' + won(exp) + '</div></div>' +
+        '<div><div style="font-size:10.5px;color:var(--ink-3)">저축률</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700;color:var(--mint)">' + (rate === null ? "-" : rate + "%") + '</div></div>' +
+      '</div>' +
+      '<div style="display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:12px;background:var(--paper-2)">' +
+        '<i style="width:' + Math.round(byG.fixed / gtot * 100) + '%;background:#8FB6E8"></i>' +
+        '<i style="width:' + Math.round(byG.special / gtot * 100) + '%;background:#F0A08F"></i>' +
+        '<i style="width:' + Math.round(byG.living / gtot * 100) + '%;background:#7FC2A6"></i>' +
+      '</div>' +
+      '<div style="display:flex;gap:10px;font-size:10.5px;color:var(--ink-3);margin-top:6px"><span>■ 고정</span><span style="color:#F0A08F">■ 특별</span><span style="color:#7FC2A6">■ 생활</span></div>' +
+    '</div></div>' +
+
+    '<div class="sec"><h2>🐷 내 패턴에 맞춘 조언</h2><div class="card">' +
+      tips.map(function(x){ return '<div style="font-size:12px;line-height:1.75;color:var(--ink-2);margin:5px 0">· ' + esc(x) + '</div>'; }).join("") +
+    '</div></div>' +
+
+    '<div class="sec"><h2>🌱 재테크 첫걸음</h2><div class="card">' +
+      '<div style="font-size:12px;line-height:1.8;color:var(--ink-2)">' +
+      '<b>1. 비상금 먼저</b><br>생활비 3~6개월치를 파킹통장이나 예금에 따로 모아 두세요. 갑자기 돈이 필요할 때 다른 투자를 깨지 않아도 돼요.<br><br>' +
+      '<b>2. 50·30·20 규칙</b><br>월 소득을 필수 지출 50%, 즐기는 돈 30%, 저축·투자 20%로 나누는 기본 틀이에요. 내 비중은 위 요약에서 확인할 수 있어요.<br><br>' +
+      '<b>3. 자동이체</b><br>월급날 다음 날, 저축할 금액을 먼저 떼어 두세요. 남은 돈으로 사는 습관이 가장 효과가 커요.<br><br>' +
+      '<b>4. 투자는 순서대로</b><br>비상금 → 연금저축·IRP(세액공제) → 여유 자금으로 ETF·펀드 순서가 무난해요. 투자는 원금이 보장되지 않아요.' +
+      '</div></div></div>' +
+
+    '<div class="sec"><h2>🧾 세금 달력</h2><div class="card">' +
+      '<div style="font-size:12px;line-height:1.9;color:var(--ink-2)">' +
+      '<b>1~2월</b> 연말정산 (회사에 서류 제출)<br>' +
+      '<b>5월</b> 종합소득세·지방소득세 (개인사업자·부수입이 큰 경우)<br>' +
+      '<b>7월</b> 재산세 1기 (주택·건축물)<br>' +
+      '<b>8월</b> 주민세<br>' +
+      '<b>9월</b> 재산세 2기<br>' +
+      '<b>11월</b> 종합소득세 중간예납 (해당자)' +
+      '</div>' +
+      '<div style="font-size:10.5px;color:var(--ink-3);margin-top:10px;line-height:1.6">내 세금은 홈택스·위택스에서 조회할 수 있어요.</div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px"><a class="fbtn" style="text-align:center;text-decoration:none" href="https://www.hometax.go.kr">홈택스</a><a class="fbtn" style="text-align:center;text-decoration:none" href="https://www.wetax.go.kr">위택스</a></div>' +
+    '</div></div>' +
+
+    '<div class="sec"><h2>💡 절세 기본</h2><div class="card">' +
+      '<div style="font-size:12px;line-height:1.8;color:var(--ink-2)">' +
+      '· <b>연금저축·IRP</b> — 연금저축 600만원 + IRP 300만원까지 세액공제(총 900만원). 낸 돈의 13.2~16.5%를 돌려받아요.<br>' +
+      '· <b>ISA</b> — 계좌 하나로 예금·ETF를 담고, 일정 한도까지 비과세.<br>' +
+      '· <b>월세 세액공제</b> — 총급여 8천만원 이하 무주택자라면 월세의 15~17%를 돌려받아요.<br>' +
+      '· <b>의료비·교육비·신용카드</b> — 연말정산 때 빠뜨리기 쉬운 공제예요.' +
+      '</div>' +
+      '<div style="font-size:10.5px;color:var(--ink-3);margin-top:10px;line-height:1.6">제도와 한도는 해마다 바뀔 수 있어요. 신청 전 홈택스에서 꼭 확인하세요.</div>' +
+    '</div></div>';
+}
+
 function openMonthList(kind){
   var list = (kind === "income") ? incomesOf(monthEntries(ui.month)) : expensesOf(monthEntries(ui.month));
   list = list.slice().sort(function(a,b){
@@ -1947,7 +2188,7 @@ function renderInsights(list, total, income){
 /* ════════════════ 화면 전환 ════════════════ */
 function switchTab(tab){
   ui.tab = tab;
-  var views = {home:"view-home", add:"view-add", stats:"view-stats"};
+  var views = {home:"view-home", add:"view-add", stats:"view-stats", money:"view-money"};
   Object.keys(views).forEach(function(k){
     el(views[k]).hidden = (k !== tab);
   });
@@ -1958,6 +2199,7 @@ function switchTab(tab){
   renderStrips();
   window.scrollTo({top:0, behavior:"smooth"});
   if(tab === "stats") renderStats();
+  if(tab === "money") renderMoney();
   if(tab === "home") renderHome();
 }
 
@@ -1965,6 +2207,7 @@ function renderAll(){
   renderStrips();
   renderHome();
   if(ui.tab === "stats") renderStats();
+  if(ui.tab === "money") renderMoney();
 }
 
 /* ════════════════ 토스트 ════════════════ */
@@ -3473,7 +3716,23 @@ function bind(){
     }
     var gsel = e.target.closest("#groupStats [data-group]");
     if(gsel){
-      openGroupList(gsel.getAttribute("data-group"));
+      openStatPage(gsel.getAttribute("data-group"));
+      return;
+    }
+    var st = e.target.closest("[data-stat]");
+    if(st){
+      openStatPage(st.getAttribute("data-stat"));
+      return;
+    }
+    var sb = e.target.closest("#statBack");
+    if(sb){
+      closeStatPage();
+      return;
+    }
+    var sr = e.target.closest("#statBody [data-id]");
+    if(sr){
+      closeStatPage();
+      openEdit(sr.getAttribute("data-id"));
       return;
     }
     var dopt = e.target.closest("[data-del]");
