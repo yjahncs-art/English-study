@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206134850">
+<meta name="mg-build" content="20261206143212">
 </head>
 <body>
 
@@ -603,7 +603,7 @@ body.locked .app{display:none}
           <input class="fin famt" id="fAmount" type="number" inputmode="numeric" placeholder="0" required>
 
           <label class="flabel" for="fMerchant" id="fMerchantLabel">가맹점</label>
-          <input class="fin" id="fMerchant" type="text" placeholder="예: 에스타시온">
+          <input class="fin" id="fMerchant" type="text" placeholder="">
 
           <label class="flabel">카테고리</label>
           <div class="catbox" id="catChips"></div>
@@ -630,7 +630,7 @@ body.locked .app{display:none}
           <div class="frow" id="payDetail">
             <div>
               <label class="flabel" for="fCard">카드</label>
-              <input class="fin" id="fCard" type="text" placeholder="우리카드 9358">
+              <input class="fin" id="fCard" type="text" placeholder="">
               <div class="paychips" id="cardChips" style="margin-top:6px"></div>
             </div>
           </div>
@@ -668,10 +668,7 @@ body.locked .app{display:none}
     <div id="smsPane" hidden>
       <div class="card">
         <label class="flabel" for="smsText">카드 승인 문자를 그대로 붙여넣으세요</label>
-        <textarea class="smsbox" id="smsText" placeholder="[카드 이용 안내]
-12,000원 일시불
-11/29 18:00
-가맹점 이름"></textarea>
+        <textarea class="smsbox" id="smsText" placeholder="여기에 문자를 붙여넣으세요"></textarea>
         <p class="hint">여러 건을 한꺼번에 붙여넣어도 금액·날짜·가맹점을 찾아 카테고리까지 붙여 드려요.</p>
         <div class="savebar">
           <button class="big" type="button" id="parseBtn">📎 내역 읽어오기</button>
@@ -1508,7 +1505,7 @@ function renderBudget(total){
   if(ui.budgetEdit){
     box.innerHTML =
       '<div class="brow">'+
-        '<input class="fin" id="budgetInput" type="number" inputmode="numeric" placeholder="이번 달 목표 금액 (예: 800000)" value="'+(b?b:'')+'">'+
+        '<input class="fin" id="budgetInput" type="number" inputmode="numeric" placeholder="이번 달 목표 금액" value="'+(b?b:'')+'">'+
         '<button class="mini ok" type="button" data-budget="save">저장</button>'+
         (b ? '<button class="mini" type="button" data-budget="cancel">취소</button>' : '')+
       '</div>';
@@ -2378,7 +2375,7 @@ function renderKind(){
   var ml = el("fMerchantLabel");
   if(ml) ml.textContent = (curKind === "income") ? "수입처" : "가맹점";
   var mi = el("fMerchant");
-  if(mi) mi.placeholder = (curKind === "income") ? "예: 11월 급여" : "예: 에스타시온";
+  if(mi) mi.placeholder = "";
   var pc = el("payChips");
   if(pc) pc.style.display = (curKind === "income") ? "none" : "";
   renderMethod();
