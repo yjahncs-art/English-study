@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206132952">
+<meta name="mg-build" content="20261206133045">
 </head>
 <body>
 
@@ -2518,8 +2518,9 @@ function parseBlock(lines){
   var cardM = joined.match(/([가-힣A-Za-z]{2,10})\s*카드/);
   var card = cardM ? cardM[1] + "카드" : "";
   if(num) card = card ? card + " " + num : num;
-  if(/우리/.test(joined)) card = "우리카드" + (num ? " " + num : "");
-  if(!card && num) card = num;
+  if(/우리/.test(joined)) card = "우리카드";
+  else if(/NH|농협|농\s*협/i.test(joined)) card = "NH카드";
+  card = String(card || "").replace(/\s*\(?\d{4}\)?\s*$/, "").trim();
 
   var pay = "";
   var inst = joined.match(/할부\s*(\d+)\s*개월/);
