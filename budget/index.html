@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206133507">
+<meta name="mg-build" content="20261206133650">
 </head>
 <body>
 
@@ -2581,7 +2581,7 @@ function doParse(){
       return e.date === it.date && (e.time||"") === (it.time||"") &&
              e.merchant === it.merchant && e.amount === it.amount;
     });
-    return { d: it, on: !dup, dup: dup, cat: it.category };
+    return { d: it, on: true, dup: dup, cat: it.category };
   });
   renderSmsPreview();
 }
@@ -2615,8 +2615,9 @@ function renderSmsPreview(){
 
 function saveSms(){
   var n = 0;
+  var anyOn = ui.sms.some(function(x){ return x.on; });
   ui.sms.forEach(function(s){
-    if(!s.on) return;
+    if(anyOn && !s.on) return;
     var d = s.d;
     saveEntry({
       id: newId(),
