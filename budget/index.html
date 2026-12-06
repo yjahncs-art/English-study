@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206133045">
+<meta name="mg-build" content="20261206133317">
 </head>
 <body>
 
@@ -3444,6 +3444,8 @@ function bind(){
   /* 월 이동 · 오늘 · 달력 */
   el("prevMonth").addEventListener("click", function(){ goMonth(-1); });
   el("nextMonth").addEventListener("click", function(){ goMonth(1); });
+  var smsEl = el("smsText");
+  if(smsEl) smsEl.addEventListener("paste", function(){ setTimeout(function(){ if(smsEl.value.trim()) doParse(); }, 60); });
   var amtEl = el("fAmount");
   if(amtEl) amtEl.addEventListener("input", updateInstHint);
   var ccb = el("cardCheckBox");
