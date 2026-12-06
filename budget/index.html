@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206143316">
+<meta name="mg-build" content="20261206143827">
 </head>
 <body>
 
@@ -1940,6 +1940,7 @@ function closeStatPage(){
 
 var CC_MONTH = null;
 function buildCardCheck(){
+  if(!ENTRIES.length) return "";
   var cm0 = CC_MONTH || curMonth();
   var monthAll = expensesOf(monthEntries(cm0));
   var cardMap = {};
@@ -1950,9 +1951,10 @@ function buildCardCheck(){
     cardMap[k] = (cardMap[k] || 0) + e.amount;
   });
   var cardKeys = Object.keys(cardMap).sort(function(a,b){ return cardMap[b] - cardMap[a]; });
-  var nowD = new Date();
+  var nowD = new Date(), curM = curMonth();
+  var maxD = (cm0 === curM) ? nowD.getDate() : (cm0 < curM ? daysInMonth(cm0) : 0);
   var emptyDays = [];
-  for(var dd = 1; dd <= nowD.getDate(); dd++){
+  for(var dd = 1; dd <= maxD; dd++){
     var ds0 = cm0 + "-" + pad(dd);
     if(!monthAll.some(function(e){ return e.date === ds0; })) emptyDays.push(dd);
   }
