@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206143827">
+<meta name="mg-build" content="20261206144045">
 </head>
 <body>
 
@@ -629,7 +629,7 @@ body.locked .app{display:none}
 
           <div class="frow" id="payDetail">
             <div>
-              <label class="flabel" for="fCard">카드</label>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px"><label class="flabel" for="fCard" style="margin:0">카드</label><button type="button" id="editCardsBtn" style="border:0;background:transparent;color:var(--accent);font:inherit;font-size:12px;font-weight:700;padding:2px 6px;cursor:pointer">⚙️ 편집</button></div>
               <input class="fin" id="fCard" type="text" placeholder="">
               <div class="paychips" id="cardChips" style="margin-top:6px"></div>
             </div>
@@ -888,6 +888,19 @@ body.locked .app{display:none}
   </div>
 </div>
 
+<!-- 카드 편집 -->
+<div class="modal" id="cardModal" hidden>
+  <div class="sheet tall">
+    <div class="sheethead"><h3>💳 내 카드 관리</h3><button type="button" class="sclose" data-close="card">✕</button></div>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px">
+      <input class="fin" id="newCardName" type="text" placeholder="새 카드 이름" style="flex:1;padding:8px 10px">
+      <button type="button" id="addCardBtn" style="border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-size:12.5px;font-weight:700;padding:9px 12px;white-space:nowrap;cursor:pointer">추가</button>
+    </div>
+    <div class="catset" id="cardSettingsList"></div>
+    <div class="savebar"><button class="big" type="button" data-close="card">완료</button></div>
+  </div>
+</div>
+
 <!-- 카테고리 편집 -->
 <div class="modal" id="catModal" hidden>
   <div class="sheet tall">
@@ -1000,6 +1013,29 @@ function saveCats(){
   rebuildCatMap();
 }
 loadCats();
+
+var CARDS = [];
+function loadCards(){
+  try{
+    var raw = LS.getItem("custom_cards_v1");
+    if(raw){
+      var d = JSON.parse(raw);
+      if(Array.isArray(d)){ CARDS = d; return; }
+    }
+  }catch(e){}
+  var seen = {}, list = [];
+  ENTRIES.forEach(function(e){ if(e.card && !seen[e.card]){ seen[e.card] = 1; list.push(e.card); } });
+  CARDS = list;
+}
+function saveCards(){
+  try{ LS.setItem("custom_cards_v1", JSON.stringify(CARDS)); }catch(e){}
+}
+function addCardIfNew(name){
+  var v = (name || "").trim();
+  if(!v) return;
+  if(CARDS.indexOf(v) === -1){ CARDS.push(v); saveCards(); }
+}
+loadCards();
 
 var KW = [
   ["rio",      ["동물병원","펫","애견","강아지","사료","반려","고양이","캣"]],
@@ -2365,9 +2401,13 @@ function renderMethod(){
   }
   var chips = el("cardChips");
   if(chips){
-    var seen = {}, list = [];
-    ENTRIES.forEach(function(e){ if(e.card && !seen[e.card]){ seen[e.card] = 1; list.push(e.card); } });
-    chips.innerHTML = list.slice(0,8).map(function(c){ return '<button type="button" class="pchip" data-card-pick="' + esc(c) + '">' + esc(c) + '</button>'; }).join("");
+    if(!CARDS.length && ENTRIES.length){
+      var seen = {}, list = [];
+      ENTRIES.forEach(function(e){ if(e.card && !seen[e.card]){ seen[e.card] = 1; list.push(e.card); } });
+      CARDS = list;
+      if(CARDS.length) saveCards();
+    }
+    chips.innerHTML = CARDS.length ? CARDS.map(function(c){ return '<button type="button" class="pchip" data-card-pick="' + esc(c) + '">' + esc(c) + '</button>'; }).join("") : '<span style="font-size:11.5px;color:var(--ink-3)">오른쪽 위 ⚙️ 편집에서 카드를 추가할 수 있어요</span>';
   }
   var det = el("payDetail");
   if(det) det.style.display = (curKind === "income" || curMethod === "현금" || curMethod === "계좌이체") ? "none" : "";
@@ -3449,6 +3489,21 @@ function quickRange(q){
 }
 
 /* ════════════════ 카테고리 편집 ════════════════ */
+function renderCardSettings(){
+  var box = el("cardSettingsList");
+  if(!box) return;
+  if(!CARDS.length){
+    box.innerHTML = '<div style="font-size:12.5px;color:var(--ink-3);padding:12px 4px">등록된 카드가 없어요. 위에서 새 카드를 추가해 보세요.</div>';
+    return;
+  }
+  box.innerHTML = CARDS.map(function(c, i){
+    return '<div class="catrow" style="gap:6px">' +
+      '<span style="font-size:15px">💳</span>' +
+      '<input type="text" data-cardn="' + i + '" value="' + esc(c) + '" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:5px 8px">' +
+      '<button type="button" data-carddel="' + i + '" style="border:0;background:transparent;color:var(--muted);font-size:14px;padding:4px 6px;cursor:pointer" title="삭제">✕</button>' +
+    '</div>';
+  }).join("");
+}
 var catEditKind = "expense";
 function renderCatSettings(){
   var box = el("catSettingsList");
@@ -3504,6 +3559,38 @@ function bind(){
     var inm = e.target.closest("[data-iname]");
     if(inm && ui.sms){ var ix = parseInt(inm.getAttribute("data-iname"),10); if(ui.sms[ix]) ui.sms[ix].d.merchant = inm.value; }
   });
+  var ecrdb = el("editCardsBtn");
+  if(ecrdb) ecrdb.addEventListener("click", function(){
+    renderCardSettings();
+    el("cardModal").hidden = false;
+  });
+  var acrdb = el("addCardBtn");
+  if(acrdb) acrdb.addEventListener("click", function(){
+    var nm = (el("newCardName").value || "").trim();
+    if(!nm){ toast("카드 이름을 입력해 주세요"); return; }
+    if(CARDS.indexOf(nm) === -1) CARDS.push(nm);
+    saveCards();
+    el("newCardName").value = "";
+    renderCardSettings();
+    renderMethod();
+    toast("카드를 추가했어요");
+  });
+  var crdsl = el("cardSettingsList");
+  if(crdsl){
+    crdsl.addEventListener("input", function(e){
+      var inp = e.target.closest("[data-cardn]");
+      if(!inp) return;
+      var idx = parseInt(inp.getAttribute("data-cardn"), 10);
+      var v = inp.value.trim();
+      if(v && idx >= 0 && idx < CARDS.length){ CARDS[idx] = v; saveCards(); renderMethod(); }
+    });
+    crdsl.addEventListener("click", function(e){
+      var db = e.target.closest("[data-carddel]");
+      if(!db) return;
+      var idx = parseInt(db.getAttribute("data-carddel"), 10);
+      if(idx >= 0 && idx < CARDS.length){ CARDS.splice(idx, 1); saveCards(); renderCardSettings(); renderMethod(); }
+    });
+  }
   var ecb = el("editCatsBtn");
   if(ecb) ecb.addEventListener("click", function(){
     catEditKind = curKind || "expense";
