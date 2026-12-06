@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206131432">
+<meta name="mg-build" content="20261206131620">
 </head>
 <body>
 
@@ -1905,8 +1905,9 @@ function closeStatPage(){
 }
 
 
+var CC_MONTH = null;
 function buildCardCheck(){
-  var cm0 = curMonth();
+  var cm0 = CC_MONTH || curMonth();
   var monthAll = expensesOf(monthEntries(cm0));
   var cardMap = {};
   monthAll.forEach(function(e){
@@ -1923,7 +1924,7 @@ function buildCardCheck(){
     if(!monthAll.some(function(e){ return e.date === ds0; })) emptyDays.push(dd);
   }
   return '<div class="card" style="margin-bottom:12px">' +
-    '<div style="font-size:11.5px;font-weight:800;margin-bottom:6px">💳 카드사용내역 점검 · ' + parseInt(cm0.slice(5,7),10) + '월</div>' +
+    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div style="font-size:11.5px;font-weight:800;flex:1">💳 카드사용내역 점검 · ' + parseInt(cm0.slice(5,7),10) + '월</div><button type="button" data-ccm="-1" style="width:26px;height:26px;border-radius:8px;background:var(--paper-2);border:1px solid var(--line)">‹</button><button type="button" data-ccm="1" style="width:26px;height:26px;border-radius:8px;background:var(--paper-2);border:1px solid var(--line)">›</button></div>' +
     '<div style="font-size:11px;color:var(--ink-3);margin-bottom:6px">기록이 없는 날 ' + emptyDays.length + '일' + (emptyDays.length ? ' (' + emptyDays.slice(0,10).join(', ') + (emptyDays.length > 10 ? '…' : '') + '일)' : '') + '</div>' +
     (cardKeys.length ? cardKeys.map(function(k){
       return '<div data-card="' + esc(k) + '" style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line-2);cursor:pointer"><span style="flex:1;min-width:0;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(k) + '</span><span style="font-family:JBM,monospace;font-size:12px;white-space:nowrap">' + won(cardMap[k]) + '</span><span style="color:var(--ink-3)">›</span></div>';
@@ -3846,11 +3847,17 @@ function bind(){
       openFilterList(monthName(mk2), ENTRIES.filter(function(x){ return x.category === CP_CAT && monthOf(x.date) === mk2; }), null);
       return;
     }
+    var ccn = e.target.closest("[data-ccm]");
+    if(ccn){
+      CC_MONTH = addMonths(CC_MONTH || curMonth(), parseInt(ccn.getAttribute("data-ccm"),10));
+      renderCardCheck();
+      return;
+    }
     var cd = e.target.closest("[data-card]");
     if(cd){
       var cn = cd.getAttribute("data-card");
-      var cmL = expensesOf(monthEntries(curMonth())).filter(function(x){ var m2 = x.method || (x.card ? "카드" : ""); return (x.card || "카드(이름 없음)") === cn && (m2 === "카드" || m2 === "체크" || x.card); });
-      openFilterList((parseInt(curMonth().slice(5,7),10)) + "월 · " + cn, cmL, null);
+      var cmL = expensesOf(monthEntries(CC_MONTH || curMonth())).filter(function(x){ var m2 = x.method || (x.card ? "카드" : ""); return (x.card || "카드(이름 없음)") === cn && (m2 === "카드" || m2 === "체크" || x.card); });
+      openFilterList((parseInt((CC_MONTH || curMonth()).slice(5,7),10)) + "월 · " + cn, cmL, null);
       return;
     }
     var sr = e.target.closest("#statBody [data-id]");
