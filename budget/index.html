@@ -489,7 +489,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206125348">
+<meta name="mg-build" content="20261206125533">
 </head>
 <body>
 
@@ -1885,9 +1885,9 @@ function renderMoney(){
     '<div class="sec"><h2>📊 내 소비 요약</h2><div class="card">' +
       '<div style="font-size:11px;color:var(--ink-3)">최근 90일</div>' +
       '<div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap">' +
-        '<div data-stat="income" style="cursor:pointer"><div style="font-size:10.5px;color:var(--ink-3)">수입 ›</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700">' + won(inc) + '</div></div>' +
-        '<div data-stat="expense" style="cursor:pointer"><div style="font-size:10.5px;color:var(--ink-3)">지출 ›</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700">' + won(exp) + '</div></div>' +
-        '<div data-stat="balance" style="cursor:pointer"><div style="font-size:10.5px;color:var(--ink-3)">저축률 ›</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700;color:var(--mint)">' + (rate === null ? "-" : rate + "%") + '</div></div>' +
+        '<div data-stat="income" data-span="90" style="cursor:pointer"><div style="font-size:10.5px;color:var(--ink-3)">수입 ›</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700">' + won(inc) + '</div></div>' +
+        '<div data-stat="expense" data-span="90" style="cursor:pointer"><div style="font-size:10.5px;color:var(--ink-3)">지출 ›</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700">' + won(exp) + '</div></div>' +
+        '<div data-stat="balance" data-span="90" style="cursor:pointer"><div style="font-size:10.5px;color:var(--ink-3)">저축률 ›</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700;color:var(--mint)">' + (rate === null ? "-" : rate + "%") + '</div></div>' +
       '</div>' +
       '<div style="display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:12px;background:var(--paper-2)">' +
         '<i style="width:' + Math.round(byG.fixed / gtot * 100) + '%;background:#8FB6E8"></i>' +
@@ -3721,6 +3721,12 @@ function bind(){
     }
     var st = e.target.closest("[data-stat]");
     if(st){
+      if(st.getAttribute("data-span") === "90"){
+        var to90 = todayStr();
+        ana.from = addDays(to90, -89);
+        ana.to = to90;
+        ana.chart = "auto";
+      }
       openStatPage(st.getAttribute("data-stat"));
       return;
     }
