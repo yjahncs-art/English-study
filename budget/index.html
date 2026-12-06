@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206131221">
+<meta name="mg-build" content="20261206131409">
 </head>
 <body>
 
@@ -1918,7 +1918,7 @@ function buildCardCheck(){
     if(!monthAll.some(function(e){ return e.date === ds0; })) emptyDays.push(dd);
   }
   return '<div class="card" style="margin-bottom:12px">' +
-    '<div style="font-size:11.5px;font-weight:800;margin-bottom:6px">💳 카드별 점검 · ' + parseInt(cm0.slice(5,7),10) + '월</div>' +
+    '<div style="font-size:11.5px;font-weight:800;margin-bottom:6px">💳 카드사용내역 점검 · ' + parseInt(cm0.slice(5,7),10) + '월</div>' +
     '<div style="font-size:11px;color:var(--ink-3);margin-bottom:6px">기록이 없는 날 ' + emptyDays.length + '일' + (emptyDays.length ? ' (' + emptyDays.slice(0,10).join(', ') + (emptyDays.length > 10 ? '…' : '') + '일)' : '') + '</div>' +
     (cardKeys.length ? cardKeys.map(function(k){
       return '<div data-card="' + esc(k) + '" style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line-2);cursor:pointer"><span style="flex:1;min-width:0;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(k) + '</span><span style="font-family:JBM,monospace;font-size:12px;white-space:nowrap">' + won(cardMap[k]) + '</span><span style="color:var(--ink-3)">›</span></div>';
