@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206131057">
+<meta name="mg-build" content="20261206131111">
 </head>
 <body>
 
@@ -1919,6 +1919,27 @@ function renderMoney(){
   Object.keys(RULES || {}).forEach(function(k){ if(RULES[k] && RULES[k].active) rules++; });
 
   var tips = [];
+
+  var cm0 = curMonth();
+  var monthAll = expensesOf(monthEntries(cm0));
+  var cardMap = {};
+  monthAll.forEach(function(e){ var k = e.card || (e.method === "현금" ? "현금" : "카드 미기재"); cardMap[k] = (cardMap[k] || 0) + e.amount; });
+  var cardKeys = Object.keys(cardMap).sort(function(a,b){ return cardMap[b] - cardMap[a]; });
+  var dayNames = ["일","월","화","수","목","금","토"];
+  var nowD = new Date();
+  var emptyDays = [];
+  for(var dd = 1; dd <= nowD.getDate(); dd++){
+    var ds0 = cm0 + "-" + pad(dd);
+    if(!monthAll.some(function(e){ return e.date === ds0; })) emptyDays.push(dd);
+  }
+  var cardHtml = '<div class="sec"><h2>💳 카드별 점검</h2><div class="card">' +
+    '<div style="font-size:11px;color:var(--ink-3);margin-bottom:6px">' + (parseInt(cm0.slice(5,7),10)) + '월 · 기록이 없는 날 ' + emptyDays.length + '일' + (emptyDays.length ? ' (' + emptyDays.slice(0,10).join(', ') + (emptyDays.length > 10 ? '…' : '') + '일)' : '') + '</div>' +
+    (cardKeys.length ? cardKeys.map(function(k){
+      return '<div data-card="' + esc(k) + '" style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line-2);cursor:pointer"><span style="flex:1;min-width:0;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(k) + '</span><span style="font-family:JBM,monospace;font-size:12px;white-space:nowrap">' + won(cardMap[k]) + '</span><span style="color:var(--ink-3)">›</span></div>';
+    }).join("") : '<div style="font-size:12px;color:var(--ink-3)">이번 달 카드 기록이 없어요</div>') +
+    '<div style="font-size:10.5px;color:var(--ink-3);margin-top:8px;line-height:1.6">카드를 누르면 이번 달 내역이 열려요. 비어 있는 날은 카드사 앱 내역과 맞춰 보세요.</div>' +
+  '</div></div>';
+
   if(exp > 0){
     var gs = Math.round(byG.fixed / exp * 100);
     tips.push("고정비가 지출의 " + gs + "%예요. " + (gs > 50 ? "절반을 넘으면 매달 나가는 돈의 부담이 커요. 통신·보험·구독을 하나씩 점검해 보세요." : "안정적인 편이에요. 이대로 유지하면서 남는 돈을 저축으로 돌려 보세요."));
@@ -1945,6 +1966,7 @@ function renderMoney(){
       '<div style="display:flex;gap:10px;font-size:10.5px;color:var(--ink-3);margin-top:6px"><span>■ 고정</span><span style="color:#F0A08F">■ 특별</span><span style="color:#7FC2A6">■ 생활</span></div>' +
     '</div></div>' +
 
+    cardHtml +
     '<div class="sec"><h2>🐷 내 패턴에 맞춘 조언</h2><div class="card">' +
       tips.map(function(x){ return '<div style="font-size:12px;line-height:1.75;color:var(--ink-2);margin:5px 0">· ' + esc(x) + '</div>'; }).join("") +
     '</div></div>' +
@@ -3807,6 +3829,13 @@ function bind(){
     if(cmb && CP_CAT){
       var mk2 = cmb.getAttribute("data-cat-month");
       openFilterList(monthName(mk2), ENTRIES.filter(function(x){ return x.category === CP_CAT && monthOf(x.date) === mk2; }), null);
+      return;
+    }
+    var cd = e.target.closest("[data-card]");
+    if(cd){
+      var cn = cd.getAttribute("data-card");
+      var cmL = expensesOf(monthEntries(curMonth())).filter(function(x){ return (x.card || (x.method === "현금" ? "현금" : "카드 미기재")) === cn; });
+      openFilterList((parseInt(curMonth().slice(5,7),10)) + "월 · " + cn, cmL, null);
       return;
     }
     var sr = e.target.closest("#statBody [data-id]");
