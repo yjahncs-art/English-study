@@ -487,6 +487,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
+<meta name="mg-build" content="20261206123945">
 </head>
 <body>
 
@@ -1673,6 +1674,24 @@ function closeCatPage(){
   if(p) p.classList.remove("show");
 }
 
+function openGroupList(group){
+  var list = expensesOf(rangeEntries()).filter(function(e){ return groupOf(e.category) === group; });
+  list = list.slice().sort(function(a,b){ return b.amount - a.amount; });
+  var g = GROUPMAP[group] || {n:"지출", e:""};
+  el("listTitle").textContent = g.n + " 지출";
+  el("listSum").innerHTML = "<b>" + won(sum(list)) + "원</b><span>" + list.length + "건 · " + esc(periodText()) + "</span>";
+  el("listBody").innerHTML = list.map(function(e){
+    var c = catOf(e.category);
+    return '<button type="button" class="lrow" data-id="' + esc(e.id) + '">' +
+      '<span class="ldate">' + esc(e.date.slice(5).replace("-", ".")) + '</span>' +
+      '<span class="lic">' + c.e + '</span>' +
+      '<span class="lmain">' + esc(e.merchant) + '</span>' +
+      '<span class="lamt">' + won(e.amount) + '</span>' +
+    '</button>';
+  }).join("") || '<div class="hint">이 기간에는 기록이 없어요</div>';
+  el("listModal").hidden = false;
+}
+
 function openMonthList(kind){
   var list = (kind === "income") ? incomesOf(monthEntries(ui.month)) : expensesOf(monthEntries(ui.month));
   list = list.slice().sort(function(a,b){
@@ -1712,7 +1731,7 @@ function renderGroups(list){
   box.innerHTML = GROUPS.map(function(g){
     var v = m[g.k] || 0;
     var pct = Math.round(v / total * 100);
-    return '<div class="grow"><span class="gdot" style="background:' + g.c + '"></span>' +
+    return '<div class="grow" data-group="' + g.k + '"><span class="gdot" style="background:' + g.c + '"></span>' +
       '<span class="gname">' + g.n + '</span>' +
       '<span class="gbar"><i style="width:' + pct + '%;background:' + g.c + '"></i></span>' +
       '<span class="gamt">' + won(v) + '</span><span class="gpct">' + pct + '%</span></div>';
@@ -3452,6 +3471,11 @@ function bind(){
       openMonthList(mlsel.getAttribute("data-mlist"));
       return;
     }
+    var gsel = e.target.closest("#groupStats [data-group]");
+    if(gsel){
+      openGroupList(gsel.getAttribute("data-group"));
+      return;
+    }
     var dopt = e.target.closest("[data-del]");
     if(dopt){
       var how = dopt.getAttribute("data-del");
@@ -3728,6 +3752,19 @@ startLock();
     setTimeout(function(){ location.reload(); }, 700);
   }); }
 
+})();
+</script>
+
+<script>
+(function(){
+  try{
+    if(location.search.indexOf("_r=") >= 0) return;
+    var local = document.querySelector('meta[name="mg-build"]').content;
+    fetch("index.html?chk=" + Date.now(), {cache:"no-store"}).then(function(r){ return r.text(); }).then(function(t){
+      var m = t.match(/name="mg-build" content="([^"]+)"/);
+      if(m && m[1] !== local){ location.replace(location.pathname + "?_r=" + Date.now()); }
+    }).catch(function(){});
+  }catch(e){}
 })();
 </script>
 </body>
