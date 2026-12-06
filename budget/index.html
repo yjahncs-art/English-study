@@ -208,6 +208,18 @@ input,select,textarea{font:inherit;color:inherit}
 .pchip{flex:1;padding:11px 4px;border-radius:12px;border:1px solid var(--line);background:var(--paper-2);font-size:12px;font-weight:800;color:var(--ink-2);white-space:nowrap}
 .pchip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .pchip:active{transform:scale(.98)}
+.taxnote{display:flex;align-items:center;gap:10px;margin:2px 2px 12px;padding:12px 14px;border-radius:16px;background:#FFF6E0;border:1px solid #F0DDB0;cursor:pointer}
+.tnemoji{font-size:20px;flex:0 0 auto}
+.tnbody{flex:1;min-width:0}
+.tnt{font-size:12.5px;font-weight:800;color:#8A5A00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnx{font-size:11px;color:#9C7A3C;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnarrow{color:#B08A3E;font-size:15px;flex:0 0 auto}
+@media (prefers-color-scheme: dark){
+  .taxnote{background:#332C1F;border-color:#4E4228}
+  .tnt{color:#F2CE86}
+  .tnx{color:#C9A96A}
+  .tnarrow{color:#C9A96A}
+}
 .recmark{font-size:10px;margin-left:4px}
 .delopts{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
 .delopts button{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:14px;background:var(--paper-2);border:1px solid var(--line);font-size:13.5px;font-weight:800;text-align:left}
@@ -513,6 +525,11 @@ body.locked .app{display:none}
 
   <!-- ═══ 내역 ═══ -->
   <section id="view-home">
+    <div class="taxnote" id="taxNote" hidden>
+      <span class="tnemoji">🧾</span>
+      <div class="tnbody"><div class="tnt" id="tnTitle"></div><div class="tnx" id="tnSub"></div></div>
+      <span class="tnarrow">›</span>
+    </div>
     <div class="calcard" id="calCard">
       <div class="calhead">
         <button class="navbtn" type="button" id="prevMonth">‹</button>
@@ -1255,6 +1272,47 @@ function renderHome(){
   renderCalendar();
   renderBudget(exp);
   renderDayPanel();
+  renderTaxNote();
+}
+
+var TAX_TARGET = null;
+function taxStats(){
+  var out = {};
+  ENTRIES.forEach(function(e){
+    if(e.category !== "tax" || e.amount <= 0) return;
+    if(/\([2-9]\/\d+\)/.test(e.merchant || "")) return;
+    var mm = e.date.slice(5,7), y = e.date.slice(0,4);
+    var o = out[mm] || (out[mm] = {years:{}, sum:0, names:{}});
+    o.years[y] = (o.years[y]||0) + e.amount;
+    o.sum += e.amount;
+    var nm = String(e.merchant||"세금").replace(/\(.*$/,"").trim() || "세금";
+    o.names[nm] = (o.names[nm]||0) + e.amount;
+  });
+  return out;
+}
+function renderTaxNote(){
+  var box = el("taxNote");
+  if(!box) return;
+  var st = taxStats();
+  var cm = curMonth();
+  var cands = [cm, addMonths(cm, 1)];
+  var found = null;
+  for(var i=0;i<cands.length;i++){
+    var mm = cands[i].slice(5,7);
+    var o = st[mm];
+    if(o && Object.keys(o.years).length >= 2){
+      found = {ym: cands[i], o:o, when: (i===0 ? "이번 달" : "다음 달")};
+      break;
+    }
+  }
+  if(!found){ box.hidden = true; TAX_TARGET = null; return; }
+  TAX_TARGET = found.ym;
+  var nYears = Object.keys(found.o.years).length;
+  var avg = Math.round(found.o.sum / nYears);
+  var names = Object.keys(found.o.names).sort(function(a,b){ return found.o.names[b] - found.o.names[a]; }).slice(0,2);
+  el("tnTitle").textContent = found.when + "(" + (+found.ym.slice(5,7)) + "월)은 세금 내는 달이에요";
+  el("tnSub").textContent = "지난 " + nYears + "년 평균 " + won(avg) + "원 · " + names.join(" · ");
+  box.hidden = false;
 }
 
 function renderCalendar(){
@@ -3205,6 +3263,14 @@ function bind(){
     }
     if(e.target.closest("#catBack")){
       closeCatPage();
+      return;
+    }
+    if(e.target.closest("#taxNote") && TAX_TARGET){
+      var tym = TAX_TARGET;
+      ana.from = tym + "-01";
+      ana.to = tym + "-" + pad(daysInMonth(tym));
+      ana.chart = "auto";
+      openCatPage("tax");
       return;
     }
     var dopt = e.target.closest("[data-del]");
