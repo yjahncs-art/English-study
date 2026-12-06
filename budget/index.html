@@ -1306,7 +1306,7 @@ function renderHome(){
   var inc = sum(incomesOf(list));
   var cm = curMonth();
 
-  el("calLabel").textContent = (ui.month === cm ? "이번 달 지출" : monthName(ui.month) + " 지출") + (list.length ? " · " + list.length + "건" : "");
+  el("calLabel").textContent = (ui.month === cm ? "이번 달 지출" : monthName(ui.month) + " 지출") + (expensesOf(list).length ? " · " + expensesOf(list).length + "건" : "");
   el("calTotal").textContent = won(exp) + "원";
   el("calIncome").textContent = won(inc) + "원";
   fitRow("calTotal", 20, 11);
@@ -2084,7 +2084,6 @@ function openEdit(id){
   el("fDate").value = e.date || todayStr();
   el("fTime").value = e.time || "";
   el("fCard").value = e.card || "";
-  el("fPay").value = (e.pay === "현금" || e.pay === "체크" || e.pay === "계좌이체") ? "" : (e.pay || "");
   el("fMemo").value = e.memo || "";
   curMethod = methodOf(e) || "카드";
   renderMethod();
