@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206132606">
+<meta name="mg-build" content="20261206132754">
 </head>
 <body>
 
@@ -2527,7 +2527,8 @@ function parseBlock(lines){
   if(cancelled) pay = pay ? pay + " 취소" : "취소";
 
   var skipRes = [/^\[/, /원/, /\d{1,2}[\/.\-]\d{1,2}/, /^\d{1,2}:\d{2}$/, /\*/, /승인|취소|거절|정상/,
-                  /잔액|누적|포인트|할인|적립|결제금액|이용\s*안내/];
+                  /잔액|누적|포인트|할인|적립|결제금액|이용\s*안내/,
+                  /채널\s*추가|카카오톡|마케팅|수신\s*거부|광고|더\s*보기|알림\s*설정|구독/];
   var merchant = "";
   for(var i=lines.length-1;i>=0;i--){
     var ln = lines[i];
@@ -2535,6 +2536,7 @@ function parseBlock(lines){
     var skip = false;
     for(var j=0;j<skipRes.length;j++){ if(skipRes[j].test(ln)){ skip = true; break; } }
     if(skip) continue;
+    if(ln.length > 30) continue;
     merchant = ln.replace(/^[\s:·\-|]+|[\s:·\-|]+$/g, "");
     break;
   }
