@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206131620">
+<meta name="mg-build" content="20261206131712">
 </head>
 <body>
 
@@ -3075,7 +3075,11 @@ function renderImpPreview(){
   var bar = el("impSaveBar");
   if(!box) return;
   if(!ui.imp || !ui.imp.length){ box.innerHTML = ""; if(bar) bar.hidden = true; return; }
-  box.innerHTML = ui.imp.map(function(s, i){
+  var newN = ui.imp.filter(function(x){ return x.on && !x.dup; }).length;
+  var fixN = ui.imp.filter(function(x){ return x.fixId; }).length;
+  var dupN = ui.imp.filter(function(x){ return x.dup; }).length;
+  var head = '<div style="font-size:11.5px;color:var(--ink-2);margin:2px 0 8px">새로 추가 <b>' + newN + '건</b> · 이미 기록 ' + dupN + '건' + (fixN ? ' · 수입으로 고침 ' + fixN + '건' : '') + '</div>';
+  box.innerHTML = head + ui.imp.map(function(s, i){
     var d = s.d;
     return '<div class="prow' + (s.on ? '' : ' off') + '" data-ii="' + i + '">'+
       '<button type="button" class="pcheck' + (s.on ? ' on' : '') + '" data-itog="' + i + '">✓</button>'+
