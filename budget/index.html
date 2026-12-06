@@ -507,6 +507,7 @@ body.locked .app{display:none}
     <p class="locknote">기록은 이 기기에 AES-256-GCM으로 암호화되어 저장돼요.<br>암호를 잊으면 되돌릴 수 없으니 꼭 기억해 주세요.</p>
     <div class="locktools">
       <button type="button" id="restoreBtn">암호화 백업 파일 열기</button>
+      <button type="button" id="wipeBtn" style="display:block;width:100%;margin-top:10px;color:#B4552F">이 기기의 기록 모두 지우기</button>
       <input type="file" id="restoreFile" accept=".json,application/json" style="display:none">
     </div>
   </div>
@@ -1640,7 +1641,7 @@ function openCatPage(key){
   }).join("");
 
   var rows = d.items.slice(0, 60).map(function(e){
-    return '<div class="cpline"><span class="cpd">' + esc(e.date.slice(5).replace("-", ".")) + '</span>' +
+    return '<div class="cpline" data-id="' + esc(e.id) + '"><span class="cpd">' + esc(e.date.slice(5).replace("-", ".")) + '</span>' +
       '<span class="cpm">' + esc(e.merchant) + '</span>' +
       '<span class="cpa">' + won(e.amount) + '</span></div>';
   }).join("") || '<div style="font-size:12px;color:var(--ink-3)">이 기간에는 기록이 없어요</div>';
@@ -3440,6 +3441,12 @@ function bind(){
       openEdit(lr.getAttribute("data-id"));
       return;
     }
+    var cp = e.target.closest("#cpBody [data-id]");
+    if(cp){
+      closeCatPage();
+      openEdit(cp.getAttribute("data-id"));
+      return;
+    }
     var mlsel = e.target.closest("[data-mlist]");
     if(mlsel){
       openMonthList(mlsel.getAttribute("data-mlist"));
@@ -3711,6 +3718,15 @@ function boot(){
   if(vb) vb.addEventListener("click", exportVault);
 }
 startLock();
+  var wb = document.getElementById("wipeBtn");
+  var wipeArmed = false;
+  if(wb){ wb.addEventListener("click", function(){
+    if(!wipeArmed){ wipeArmed = true; wb.textContent = "정말 모두 지울까요? 한 번 더 누르면 삭제돼요"; return; }
+    try{ REAL.clear(); }catch(e){}
+    try{ localStorage.clear(); }catch(e){}
+    wb.textContent = "지웠어요. 잠시 후 새로 시작합니다";
+    setTimeout(function(){ location.reload(); }, 700);
+  }); }
 
 })();
 </script>
