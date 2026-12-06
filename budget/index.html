@@ -212,6 +212,19 @@ input,select,textarea{font:inherit;color:inherit}
 .ichip{flex:1;padding:10px 2px;border-radius:11px;border:1px solid var(--line);background:var(--paper-2);font-size:11px;font-weight:800;color:var(--ink-2);white-space:nowrap}
 .ichip.on{background:var(--coral-soft);border-color:var(--coral);color:var(--coral-ink)}
 .insthint{font-size:10.5px;color:var(--ink-3);margin:2px 2px 12px}
+.calsum [data-mlist]{cursor:pointer;border-radius:10px}
+.calsum [data-mlist]:active{opacity:.7}
+.listsum{display:flex;align-items:baseline;gap:8px;margin:2px 0 10px}
+.listsum b{font-family:JBM,monospace;font-size:22px;font-weight:700;white-space:nowrap;letter-spacing:-.03em}
+.listsum span{font-size:11px;color:var(--ink-3)}
+.listbody{max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.lrow{display:flex;align-items:center;gap:7px;width:100%;padding:10px 2px;border-bottom:1px dashed var(--line-2);background:none;text-align:left}
+.lrow:last-child{border-bottom:0}
+.ldate{font-size:10px;color:var(--ink-3);flex:0 0 34px;font-variant-numeric:tabular-nums}
+.lic{flex:0 0 auto;font-size:13px}
+.lmain{flex:1;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lamt{font-family:JBM,monospace;font-size:13px;font-weight:700;white-space:nowrap}
+.lamt.inc{color:var(--mint)}
 .taxnote{display:flex;align-items:center;gap:10px;margin:2px 2px 12px;padding:12px 14px;border-radius:16px;background:#FFF6E0;border:1px solid #F0DDB0;cursor:pointer}
 .tnemoji{font-size:20px;flex:0 0 auto}
 .tnbody{flex:1;min-width:0}
@@ -546,8 +559,8 @@ body.locked .app{display:none}
       </div>
       <div class="calgrid" id="calGrid"></div>
       <div class="calsum">
-        <div><span class="cslabel" id="calLabel">이번 달 지출</span><span class="csamt" id="calTotal">0원</span></div>
-        <div class="csright"><span class="cslabel">수입</span><span class="csinc" id="calIncome">0원</span></div>
+        <div data-mlist="expense"><span class="cslabel" id="calLabel">이번 달 지출</span><span class="csamt" id="calTotal">0원</span></div>
+        <div class="csright" data-mlist="income"><span class="cslabel">수입</span><span class="csinc" id="calIncome">0원</span></div>
       </div>
       <div class="budget" id="budgetBox"></div>
     </div>
@@ -797,6 +810,15 @@ body.locked .app{display:none}
       <button class="big ghost" type="button" data-close="period">닫기</button>
       <button class="big" type="button" id="periodGo">이 기간으로 분석</button>
     </div>
+  </div>
+</div>
+
+<!-- 월 내역 리스트 -->
+<div class="modal" id="listModal" hidden>
+  <div class="sheet">
+    <div class="sheethead"><h3 id="listTitle">내역</h3><button type="button" class="sclose" data-close="list">✕</button></div>
+    <div class="listsum" id="listSum"></div>
+    <div class="listbody" id="listBody"></div>
   </div>
 </div>
 
@@ -1648,6 +1670,27 @@ function openCatPage(key){
 function closeCatPage(){
   var p = el("catPage");
   if(p) p.classList.remove("show");
+}
+
+function openMonthList(kind){
+  var list = (kind === "income") ? incomesOf(monthEntries(ui.month)) : expensesOf(monthEntries(ui.month));
+  list = list.slice().sort(function(a,b){
+    if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return (a.time || "") < (b.time || "") ? 1 : -1;
+  });
+  var total = sum(list);
+  el("listTitle").textContent = monthName(ui.month) + (kind === "income" ? " 수입" : " 지출");
+  el("listSum").innerHTML = "<b>" + won(total) + "원</b><span>" + list.length + "건</span>";
+  el("listBody").innerHTML = list.map(function(e){
+    var c = catOf(e.category);
+    return '<button type="button" class="lrow" data-id="' + esc(e.id) + '">' +
+      '<span class="ldate">' + esc(e.date.slice(5).replace("-", ".")) + '</span>' +
+      '<span class="lic">' + c.e + '</span>' +
+      '<span class="lmain">' + esc(e.merchant) + (e.parts > 1 ? ' <span style="font-size:10px;color:var(--ink-3)">' + e.part + '/' + e.parts + '</span>' : '') + '</span>' +
+      '<span class="lamt' + (kind === "income" ? ' inc' : '') + '">' + (kind === "income" ? '+' : '') + won(e.amount) + '</span>' +
+    '</button>';
+  }).join("") || '<div class="hint">기록이 없어요</div>';
+  el("listModal").hidden = false;
 }
 
 function renderGroups(list){
@@ -3343,6 +3386,7 @@ function bind(){
       if(which === "period") el("periodModal").hidden = true;
       if(which === "del") el("delModal").hidden = true;
       if(which === "catlist") el("catListModal").hidden = true;
+      if(which === "list") el("listModal").hidden = true;
       return;
     }
     var lgc = e.target.closest("#catLegend [data-cat], #catListBody [data-cat]");
@@ -3365,6 +3409,17 @@ function bind(){
       ana.to = tym + "-" + pad(daysInMonth(tym));
       ana.chart = "auto";
       openCatPage("tax");
+      return;
+    }
+    var lr = e.target.closest("#listBody [data-id]");
+    if(lr){
+      el("listModal").hidden = true;
+      openEdit(lr.getAttribute("data-id"));
+      return;
+    }
+    var mlsel = e.target.closest("[data-mlist]");
+    if(mlsel){
+      openMonthList(mlsel.getAttribute("data-mlist"));
       return;
     }
     var dopt = e.target.closest("[data-del]");
