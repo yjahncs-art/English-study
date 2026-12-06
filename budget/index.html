@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206143212">
+<meta name="mg-build" content="20261206143316">
 </head>
 <body>
 
@@ -605,7 +605,7 @@ body.locked .app{display:none}
           <label class="flabel" for="fMerchant" id="fMerchantLabel">가맹점</label>
           <input class="fin" id="fMerchant" type="text" placeholder="">
 
-          <label class="flabel">카테고리</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px"><label class="flabel" style="margin:0">카테고리</label><button type="button" id="editCatsBtn" style="border:0;background:transparent;color:var(--accent);font:inherit;font-size:12px;font-weight:700;padding:2px 6px;cursor:pointer">⚙️ 편집</button></div>
           <div class="catbox" id="catChips"></div>
 
           <div class="frow">
@@ -888,11 +888,24 @@ body.locked .app{display:none}
   </div>
 </div>
 
-<!-- 카테고리 분류 설정 -->
+<!-- 카테고리 편집 -->
 <div class="modal" id="catModal" hidden>
   <div class="sheet tall">
-    <div class="sheethead"><h3>🧩 카테고리 분류</h3><button type="button" class="sclose" data-close="cat">✕</button></div>
-    <p class="hint" style="margin:0 0 10px">각 지출 카테고리를 고정비 · 특별비 · 생활비 중 어디로 볼지 정해 주세요.</p>
+    <div class="sheethead"><h3>🧩 카테고리 편집</h3><button type="button" class="sclose" data-close="cat">✕</button></div>
+    <div class="kindrow" id="catEditKindRow" style="margin-bottom:10px">
+      <button type="button" class="kbtn on" data-cek="expense">지출</button>
+      <button type="button" class="kbtn" data-cek="income">수입</button>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;margin-bottom:10px">
+      <input class="fin" id="newCatEmoji" type="text" value="📌" maxlength="4" style="width:44px;text-align:center;padding:8px 4px">
+      <input class="fin" id="newCatName" type="text" placeholder="새 카테고리 이름" style="flex:1;padding:8px 10px">
+      <select class="fin" id="newCatGroup" style="width:70px;padding:8px 4px;font-size:12px">
+        <option value="living">생활</option>
+        <option value="fixed">고정</option>
+        <option value="special">특별</option>
+      </select>
+      <button type="button" id="addCatBtn" style="border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-size:12.5px;font-weight:700;padding:9px 12px;white-space:nowrap;cursor:pointer">추가</button>
+    </div>
     <div class="catset" id="catSettingsList"></div>
     <div class="savebar"><button class="big" type="button" data-close="cat">완료</button></div>
   </div>
@@ -961,8 +974,32 @@ var DEFAULT_GROUP = {
   beauty:"living", health:"living", alcohol:"living", rio:"living", etc:"living"
 };
 var CATMAP = {};
-CATS.forEach(function(c){ CATMAP[c.k] = c; });
-INCOME_CATS.forEach(function(c){ CATMAP[c.k] = c; });
+var DEFAULT_CATS = CATS.slice();
+var DEFAULT_INCOME_CATS = INCOME_CATS.slice();
+var CAT_PALETTE = ["#5FA984","#E5735F","#E5738F","#E0A85E","#7FB8D9","#A98BC9","#3FBFA0","#D98B7A","#5FAFBF","#B8C93E"];
+function rebuildCatMap(){
+  CATMAP = {};
+  CATS.forEach(function(c){ CATMAP[c.k] = c; });
+  INCOME_CATS.forEach(function(c){ CATMAP[c.k] = c; });
+}
+function loadCats(){
+  try{
+    var raw = LS.getItem("custom_cats_v1");
+    if(raw){
+      var d = JSON.parse(raw);
+      if(d && Array.isArray(d.expense) && d.expense.length) CATS = d.expense;
+      if(d && Array.isArray(d.income) && d.income.length) INCOME_CATS = d.income;
+    }
+  }catch(e){}
+  rebuildCatMap();
+}
+function saveCats(){
+  try{
+    LS.setItem("custom_cats_v1", JSON.stringify({expense: CATS, income: INCOME_CATS}));
+  }catch(e){}
+  rebuildCatMap();
+}
+loadCats();
 
 var KW = [
   ["rio",      ["동물병원","펫","애견","강아지","사료","반려","고양이","캣"]],
@@ -3409,16 +3446,28 @@ function quickRange(q){
   updateExCount();
 }
 
-/* ════════════════ 카테고리 분류 설정 ════════════════ */
+/* ════════════════ 카테고리 편집 ════════════════ */
+var catEditKind = "expense";
 function renderCatSettings(){
   var box = el("catSettingsList");
   if(!box) return;
-  box.innerHTML = CATS.map(function(c){
+  var kbtns = document.querySelectorAll("#catEditKindRow [data-cek]");
+  for(var i=0;i<kbtns.length;i++){
+    kbtns[i].classList.toggle("on", kbtns[i].getAttribute("data-cek") === catEditKind);
+  }
+  var ng = el("newCatGroup");
+  if(ng) ng.hidden = (catEditKind === "income");
+  var list = (catEditKind === "income") ? INCOME_CATS : CATS;
+  box.innerHTML = list.map(function(c){
     var g = groupOf(c.k);
-    return '<div class="catrow"><span class="ce">' + c.e + '</span><span class="cn">' + esc(c.n) + '</span>' +
-      '<span class="gseg">' + GROUPS.map(function(g2){
+    return '<div class="catrow" style="gap:6px">' +
+      '<input type="text" data-ce="' + c.k + '" value="' + esc(c.e) + '" maxlength="4" style="width:34px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;padding:4px 2px">' +
+      '<input type="text" data-cn="' + c.k + '" value="' + esc(c.n) + '" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:4px 8px">' +
+      (catEditKind === "expense" ? '<span class="gseg">' + GROUPS.map(function(g2){
         return '<button type="button" data-cg="' + c.k + '" data-g="' + g2.k + '" class="' + (g2.k === g ? 'on' : '') + '">' + g2.n + '</button>';
-      }).join("") + '</span></div>';
+      }).join("") + '</span>' : '') +
+      (list.length > 1 ? '<button type="button" data-cdel="' + c.k + '" style="border:0;background:transparent;color:var(--muted);font-size:14px;padding:4px 6px;cursor:pointer" title="삭제">✕</button>' : '') +
+    '</div>';
   }).join("");
 }
 
@@ -3453,6 +3502,78 @@ function bind(){
     var inm = e.target.closest("[data-iname]");
     if(inm && ui.sms){ var ix = parseInt(inm.getAttribute("data-iname"),10); if(ui.sms[ix]) ui.sms[ix].d.merchant = inm.value; }
   });
+  var ecb = el("editCatsBtn");
+  if(ecb) ecb.addEventListener("click", function(){
+    catEditKind = curKind || "expense";
+    renderCatSettings();
+    el("catModal").hidden = false;
+  });
+  var cekRow = el("catEditKindRow");
+  if(cekRow) cekRow.addEventListener("click", function(e){
+    var b = e.target.closest("[data-cek]");
+    if(!b) return;
+    catEditKind = b.getAttribute("data-cek");
+    renderCatSettings();
+  });
+  var acb = el("addCatBtn");
+  if(acb) acb.addEventListener("click", function(){
+    var nm = (el("newCatName").value || "").trim();
+    if(!nm){ toast("카테고리 이름을 입력해 주세요"); return; }
+    var em = (el("newCatEmoji").value || "").trim() || "📌";
+    var list = (catEditKind === "income") ? INCOME_CATS : CATS;
+    var key = "u_" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+    var col = CAT_PALETTE[list.length % CAT_PALETTE.length];
+    list.push({k: key, e: em, n: nm, c: col});
+    if(catEditKind === "expense"){
+      var gv = el("newCatGroup").value || "living";
+      try{ LS.setItem("cg_" + key, gv); }catch(err){}
+    }
+    saveCats();
+    el("newCatName").value = "";
+    renderCatSettings();
+    renderCatChips();
+    renderHome();
+    toast("카테고리를 추가했어요");
+  });
+  var csl = el("catSettingsList");
+  if(csl){
+    csl.addEventListener("input", function(e){
+      var inp = e.target.closest("[data-cn], [data-ce]");
+      if(!inp) return;
+      var list = (catEditKind === "income") ? INCOME_CATS : CATS;
+      var k = inp.getAttribute("data-cn") || inp.getAttribute("data-ce");
+      var item = list.filter(function(x){ return x.k === k; })[0];
+      if(!item) return;
+      if(inp.hasAttribute("data-cn")){
+        var v = inp.value.trim();
+        if(v) item.n = v;
+      }else{
+        var v2 = inp.value.trim();
+        if(v2) item.e = v2;
+      }
+      saveCats();
+      renderCatChips();
+      renderHome();
+    });
+    csl.addEventListener("click", function(e){
+      var db = e.target.closest("[data-cdel]");
+      if(!db) return;
+      var k = db.getAttribute("data-cdel");
+      if(catEditKind === "income"){
+        if(INCOME_CATS.length <= 1) return;
+        INCOME_CATS = INCOME_CATS.filter(function(x){ return x.k !== k; });
+        if(selCat === k) selCat = INCOME_CATS[0].k;
+      }else{
+        if(CATS.length <= 1) return;
+        CATS = CATS.filter(function(x){ return x.k !== k; });
+        if(selCat === k) selCat = CATS[0].k;
+      }
+      saveCats();
+      renderCatSettings();
+      renderCatChips();
+      renderHome();
+    });
+  }
   var smsEl = el("smsText");
   if(smsEl) smsEl.addEventListener("paste", function(){ setTimeout(function(){ if(smsEl.value.trim()) doParse(); }, 60); });
   var amtEl = el("fAmount");
