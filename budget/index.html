@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206133830">
+<meta name="mg-build" content="20261206134850">
 </head>
 <body>
 
@@ -631,6 +631,7 @@ body.locked .app{display:none}
             <div>
               <label class="flabel" for="fCard">카드</label>
               <input class="fin" id="fCard" type="text" placeholder="우리카드 9358">
+              <div class="paychips" id="cardChips" style="margin-top:6px"></div>
             </div>
           </div>
 
@@ -2326,6 +2327,12 @@ function renderMethod(){
   for(var i=0;i<bs.length;i++){
     bs[i].classList.toggle("on", bs[i].getAttribute("data-method") === curMethod);
   }
+  var chips = el("cardChips");
+  if(chips){
+    var seen = {}, list = [];
+    ENTRIES.forEach(function(e){ if(e.card && !seen[e.card]){ seen[e.card] = 1; list.push(e.card); } });
+    chips.innerHTML = list.slice(0,8).map(function(c){ return '<button type="button" class="pchip" data-card-pick="' + esc(c) + '">' + esc(c) + '</button>'; }).join("");
+  }
   var det = el("payDetail");
   if(det) det.style.display = (curKind === "income" || curMethod === "현금" || curMethod === "계좌이체") ? "none" : "";
   renderInst();
@@ -3970,6 +3977,8 @@ function bind(){
     if(kb){ setKind(kb.getAttribute("data-kind")); return; }
     var mb = e.target.closest("#payChips [data-method]");
     if(mb){ curMethod = mb.getAttribute("data-method"); renderMethod(); return; }
+    var cpk = e.target.closest("[data-card-pick]");
+    if(cpk){ var fc = el("fCard"); if(fc) fc.value = cpk.getAttribute("data-card-pick"); return; }
     var ib = e.target.closest("#instChips [data-inst]");
     if(ib){ curInst = parseInt(ib.getAttribute("data-inst"), 10) || 1; renderInst(); return; }
   });
