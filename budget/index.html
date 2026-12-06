@@ -2287,7 +2287,7 @@ function saveSms(){
   el("smsText").value = "";
   renderSmsPreview();
   renderStrips();
-  toast(n + "건을 저장했어요 🐷");
+  toast(fixed ? (fixed + "건은 수입으로 고치고 " + n + "건을 새로 저장했어요 🐷") : (n + "건을 저장했어요 🐷"));
   switchTab("home");
 }
 
@@ -2519,8 +2519,8 @@ function parseCSV(text){
 var HEADERS = {
   date:["날짜","일자","거래일","거래일시","날","date"],
   time:["시간","시각","time"],
-  kind:["구분","유형","kind","type","수입지출"],
-  merchant:["가맹점","사용처","내용","상호","거래처","merchant","가게"],
+  kind:["구분","유형","kind","type","수입지출","수입지출구분","거래구분","incomeexpense"],
+  merchant:["가맹점","사용처","내용","상호","거래처","merchant","가게","내역","description","desc"],
   category:["카테고리","분류","category"],
   amount:["금액","사용금액","금액원","amount","price"],
   card:["카드","카드명","card"],
@@ -2532,7 +2532,7 @@ var HEADERS = {
 var EN_CAT_EXP = {food:"food", 식비:"food", transit:"trans", transportation:"trans", leisure:"leisure", groceries:"grocery", grocery:"grocery", shopping:"shop", beauty:"beauty", health:"health", edu:"edu", education:"edu", phone:"phone", housing:"housing", utilities:"housing", "housing&util":"housing", events:"event", event:"event", savings:"saving", saving:"saving", insurance:"insurance", tax:"tax", other:"etc", fee:"fee", travel:"travel"};
 var EN_CAT_INC = {salary:"salary", bonus:"bonus", rent:"rent_in", rental:"rent_in", side:"side", investment:"invest", invest:"invest", interest:"invest", refund:"refund", income:"inc_etc", etc:"inc_etc"};
 
-function normHead(s){ return String(s==null?"":s).replace(/\s+/g,"").replace(/[()\[\].]/g,"").toLowerCase(); }
+function normHead(s){ return String(s==null?"":s).replace(/[\s()\[\].\/\-_]/g,"").toLowerCase(); }
 function detectHeader(row){
   if(!row) return null;
   var map = {}, hits = 0;
@@ -2688,14 +2688,20 @@ function handleFile(file){
     try{
       var items = rowsToItems(rows);
       if(!items.length){ toast("읽을 수 있는 내역이 없어요. 제목 줄을 확인해 주세요"); return; }
-      ui.imp = items.map(function(it){
-        var dup = ENTRIES.some(function(e){
-          return e.date === it.date && (e.time||"") === (it.time||"") &&
-                 e.merchant === it.merchant && e.amount === it.amount &&
-                 (isIncome(e) ? "income" : "expense") === it.kind;
+      ui.imp = (function(){
+        var keyOf = function(x){ return x.date + "|" + (x.time || "") + "|" + String(x.merchant) + "|" + x.amount; };
+        var pool = {};
+        ENTRIES.forEach(function(e){
+          var k = keyOf(e);
+          (pool[k] = pool[k] || []).push(e);
         });
-        return {d: it, on: !dup, dup: dup, cat: it.category};
-      });
+        return items.map(function(it){
+          var arr = pool[keyOf(it)] || [];
+          var hit = arr.shift() || null;
+          var wrongKind = !!(hit && isIncome(hit) !== (it.kind === "income"));
+          return {d: it, on: !hit || wrongKind, dup: !!hit, fixId: wrongKind ? hit.id : null, cat: it.category || (it.kind === "income" ? "inc_etc" : "etc")};
+        });
+      })();
       renderImpPreview();
       toast(items.length + "건을 읽었어요 🐷");
     }catch(err){
@@ -2722,10 +2728,10 @@ function renderImpPreview(){
     return '<div class="prow' + (s.on ? '' : ' off') + '" data-ii="' + i + '">'+
       '<button type="button" class="pcheck' + (s.on ? ' on' : '') + '" data-itog="' + i + '">✓</button>'+
       '<div class="pmid">'+
-        '<div class="pname">' + esc(d.merchant) + ' ' + (d.kind === "income" ? '<span class="dupe" style="color:var(--mint);background:var(--mint-soft)">수입</span>' : '') + (s.dup ? '<span class="dupe">이미 있음</span>' : '') + '</div>'+
+        '<div class="pname">' + esc(d.merchant) + ' ' + (d.kind === "income" ? '<span class="dupe" style="color:var(--mint);background:var(--mint-soft)">수입</span>' : '') + (s.fixId ? '<span class="dupe" style="color:#B26A00;background:#FFF1D6">수입으로 고침</span>' : (s.dup ? '<span class="dupe">이미 있음</span>' : '')) + '</div>'+
         '<div class="pmeta">' + d.date + (d.time ? " " + d.time : "") + (d.card ? " · " + esc(d.card) : "") + '</div>'+
         '<select class="psel" data-icat="' + i + '">' +
-          CATS.map(function(c){
+          (d.kind === "income" ? INCOME_CATS : CATS).map(function(c){
             return '<option value="' + c.k + '"' + (c.k === s.cat ? ' selected' : '') + '>' + c.e + ' ' + esc(c.n) + '</option>';
           }).join("") +
         '</select>'+
@@ -2737,10 +2743,21 @@ function renderImpPreview(){
 }
 
 function saveImp(){
-  var n = 0;
+  var n = 0, fixed = 0;
   (ui.imp || []).forEach(function(s){
     if(!s.on) return;
     var d = s.d;
+    if(s.fixId){
+      var old = null;
+      ENTRIES.forEach(function(x){ if(x.id === s.fixId) old = x; });
+      if(old){
+        old.kind = d.kind;
+        old.category = s.cat || old.category;
+        saveEntry(old);
+        fixed++;
+      }
+      return;
+    }
     saveEntry({
       id: newId(), date: d.date, time: d.time || "", merchant: d.merchant,
       amount: d.amount, kind: d.kind, category: s.cat || (d.kind === "income" ? "inc_etc" : "etc"),
@@ -2748,7 +2765,7 @@ function saveImp(){
     });
     n++;
   });
-  if(!n){ toast("저장할 내역을 골라 주세요"); return; }
+  if(!n && !fixed){ toast("저장할 내역을 골라 주세요"); return; }
   loadEntries();
   var latest = ENTRIES.length ? ENTRIES[0].date : todayStr();
   ui.month = monthOf(latest);
@@ -2757,7 +2774,7 @@ function saveImp(){
   ui.imp = [];
   renderImpPreview();
   renderStrips();
-  toast(n + "건을 저장했어요 🐷");
+  toast(fixed ? (fixed + "건은 수입으로 고치고 " + n + "건을 새로 저장했어요 🐷") : (n + "건을 저장했어요 🐷"));
   switchTab("home");
 }
 
