@@ -1994,6 +1994,13 @@ function renderInst(){
 function updateInstHint(){
   var h = el("instHint");
   if(!h) return;
+  var editEntry = null;
+  if(ui.editId) ENTRIES.forEach(function(x){ if(x.id === ui.editId) editEntry = x; });
+  if(editEntry && editEntry.inst && editEntry.parts > 1){
+    h.hidden = false;
+    h.textContent = editEntry.parts + "개월 분납 중 " + editEntry.part + "번째 기록이에요. 금액을 고치면 이 항목만 바뀌어요.";
+    return;
+  }
   var amtInput = el("fAmount");
   var amt = parseInt(String(amtInput ? amtInput.value : "").replace(/[^\d-]/g, ""), 10) || 0;
   if(curInst > 1 && amt > 0){
