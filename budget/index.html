@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206131712">
+<meta name="mg-build" content="20261206131844">
 </head>
 <body>
 
@@ -584,7 +584,7 @@ body.locked .app{display:none}
 
   <!-- ═══ 기록 ═══ -->
   <section id="view-add" hidden>
-    <div id="cardCheckBox"></div>
+    <div id="cardCheckBox" style="touch-action:pan-y"></div>
     <div class="seg">
       <button type="button" data-mode="manual" class="on">✍️ 직접</button>
       <button type="button" data-mode="sms">📩 문자</button>
@@ -3443,6 +3443,19 @@ function bind(){
   el("nextMonth").addEventListener("click", function(){ goMonth(1); });
   var amtEl = el("fAmount");
   if(amtEl) amtEl.addEventListener("input", updateInstHint);
+  var ccb = el("cardCheckBox");
+  if(ccb){
+    var ccx = 0, ccy = 0;
+    ccb.addEventListener("touchstart", function(e){ var t = e.touches[0]; ccx = t.clientX; ccy = t.clientY; }, {passive:true});
+    ccb.addEventListener("touchend", function(e){
+      var t = e.changedTouches[0];
+      var dx = t.clientX - ccx, dy = t.clientY - ccy;
+      if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5){
+        CC_MONTH = addMonths(CC_MONTH || curMonth(), dx < 0 ? 1 : -1);
+        renderCardCheck();
+      }
+    }, {passive:true});
+  }
 
   /* 달력 좌우로 밀어서 달 이동 */
   var calCard = el("calCard");
