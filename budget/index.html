@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206130159">
+<meta name="mg-build" content="20261206131022">
 </head>
 <body>
 
@@ -1643,6 +1643,7 @@ function openCatList(){
 
 function openCatPage(key){
   if(!key) return;
+  CP_CAT = key;
   var d = catData(key);
   var c = d.c;
   var chg;
@@ -1660,7 +1661,7 @@ function openCatPage(key){
     var v = d.sums[i];
     var h = v ? Math.max(7, Math.round(v / d.max * 96)) : 3;
     var inPeriod = (m >= monthOf(ana.from) && m <= monthOf(ana.to));
-    return '<div class="tcol"><div class="tbar" style="height:' + h + 'px;background:' + (inPeriod ? c.c : 'var(--line)') + '"></div>' +
+    return '<div class="tcol" data-cat-month="' + m + '"><div class="tbar" style="height:' + h + 'px;background:' + (inPeriod ? c.c : 'var(--line)') + '"></div>' +
       '<span class="tlabel">' + (parseInt(m.slice(5,7),10)) + '월</span></div>';
   }).join("");
 
@@ -1733,7 +1734,8 @@ function statChart(list){
       var h = v ? Math.max(6, Math.round(v / max * 92)) : 3;
       var dd = new Date(start.getTime()); dd.setDate(dd.getDate() + i);
       var lab = ((dd.getDate() % 5 === 0) || i === 0) ? dd.getDate() : "";
-      return '<div class="bcol"><div class="bar' + (v ? '' : ' zero') + '" style="height:' + h + 'px"></div><span class="blab">' + lab + '</span></div>';
+      var dd2 = new Date(start.getTime()); dd2.setDate(dd2.getDate() + i); var dstr = isoDate(dd2);
+      return '<div class="bcol" data-bf="' + dstr + '" data-bt="' + dstr + '"><div class="bar' + (v ? '' : ' zero') + '" style="height:' + h + 'px"></div><span class="blab">' + lab + '</span></div>';
     }).join("") + '</div>';
   }
   if(n <= 120){
@@ -1742,7 +1744,8 @@ function statChart(list){
     var wmax = Math.max.apply(null, arr2.concat([1]));
     return '<div class="trendrow scroll">' + arr2.map(function(v, i){
       var h = v ? Math.max(6, Math.round(v / wmax * 92)) : 3;
-      return '<div class="tcol"><span class="tval">' + (v ? compact(v) : '') + '</span><div class="tbar" style="height:' + h + 'px;' + (v ? '' : 'background:var(--line)') + '"></div><span class="tlab">' + (i + 1) + '주</span></div>';
+      var wf = addDays(ana.from, i * 7), wt = addDays(wf, 6); if(wt > ana.to) wt = ana.to;
+      return '<div class="tcol" data-bf="' + wf + '" data-bt="' + wt + '"><span class="tval">' + (v ? compact(v) : '') + '</span><div class="tbar" style="height:' + h + 'px;' + (v ? '' : 'background:var(--line)') + '"></div><span class="tlab">' + (i + 1) + '주</span></div>';
     }).join("") + '</div>';
   }
   var mons = [], cur = monthOf(ana.from), last = monthOf(ana.to);
@@ -1751,7 +1754,8 @@ function statChart(list){
   var mmax = Math.max.apply(null, vals.concat([1]));
   return '<div class="trendrow scroll">' + mons.map(function(mk, i){
     var v = vals[i], h = v ? Math.max(6, Math.round(v / mmax * 92)) : 3;
-    return '<div class="tcol"><span class="tval">' + (v ? compact(v) : '') + '</span><div class="tbar" style="height:' + h + 'px;' + (v ? '' : 'background:var(--line)') + '"></div><span class="tlab">' + parseInt(mk.slice(5,7),10) + '월</span></div>';
+    var mf = mk + "-01", mt = mk + "-" + pad(new Date(+mk.slice(0,4), +mk.slice(5,7), 0).getDate()); if(mf < ana.from) mf = ana.from; if(mt > ana.to) mt = ana.to;
+    return '<div class="tcol" data-bf="' + mf + '" data-bt="' + mt + '"><span class="tval">' + (v ? compact(v) : '') + '</span><div class="tbar" style="height:' + h + 'px;' + (v ? '' : 'background:var(--line)') + '"></div><span class="tlab">' + parseInt(mk.slice(5,7),10) + '월</span></div>';
   }).join("") + '</div>';
 }
 
@@ -1793,6 +1797,27 @@ function statAnalysis(kind, list, total, prevTotal, days, all){
 }
 
 var STAT_BACK = "stats";
+var STAT_LIST = [], CHART_LIST = [], CP_CAT = null;
+
+function rangeTitle(f, t){
+  if(f === t) return parseInt(f.slice(5,7),10) + "월 " + parseInt(f.slice(8,10),10) + "일";
+  if(monthOf(f) === monthOf(t)) return f.slice(0,4) + "년 " + parseInt(f.slice(5,7),10) + "월";
+  return parseInt(f.slice(5,7),10) + "월 " + parseInt(f.slice(8,10),10) + "일 ~ " + parseInt(t.slice(5,7),10) + "월 " + parseInt(t.slice(8,10),10) + "일";
+}
+
+function openFilterList(title, list, sub){
+  list = list.slice().sort(function(a,b){
+    if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return (a.time || "") < (b.time || "") ? 1 : -1;
+  });
+  el("listTitle").textContent = title;
+  el("listSum").innerHTML = "<b>" + won(sum(list)) + "원</b><span>" + list.length + "건" + (sub ? " · " + esc(sub) : "") + "</span>";
+  el("listBody").innerHTML = list.map(function(e){
+    var c = catOf(e.category);
+    return '<button type="button" class="lrow" data-id="' + esc(e.id) + '"><span class="ldate">' + esc(e.date.slice(5).replace("-", ".")) + '</span><span class="lic">' + c.e + '</span><span class="lmain">' + esc(e.merchant) + '</span><span class="lamt' + (isIncome(e) ? ' inc' : '') + '">' + (isIncome(e) ? '+' : '') + won(e.amount) + '</span></button>';
+  }).join("") || '<div class="hint">기록이 없어요</div>';
+  el("listModal").hidden = false;
+}
 function openStatPage(kind){
   var all = rangeEntries();
   var days = Math.max(1, dayDiff(ana.from, ana.to) + 1);
@@ -1805,6 +1830,7 @@ function openStatPage(kind){
   else { list = expensesOf(all).filter(function(e){ return groupOf(e.category) === kind; }); prevTotal = sum(expensesOf(prevAll).filter(function(e){ return groupOf(e.category) === kind; })); title = (GROUPMAP[kind] ? GROUPMAP[kind].n : "") + " 지출"; }
 
   var total = sum(list);
+  STAT_LIST = list;
   var big, sub;
   if(kind === "balance"){
     var inc = sum(incomesOf(all)), exp = sum(expensesOf(all)), bal = inc - exp;
@@ -1837,7 +1863,7 @@ function openStatPage(kind){
     catHtml = '<div class="cpcard"><div style="font-size:11px;font-weight:800;color:var(--ink-3);margin-bottom:8px">어디에 썼나</div>' +
       top.map(function(o){
         var c = catOf(o.k), w = Math.round(o.amt / bmax * 100);
-        return '<div style="display:flex;align-items:center;gap:7px;margin:7px 0">' +
+        return '<div data-cat="' + esc(o.k) + '" style="display:flex;align-items:center;gap:7px;margin:7px 0;cursor:pointer">' +
           '<span style="font-size:12px;flex:0 0 76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + c.e + " " + c.n + '</span>' +
           '<span style="flex:1;height:7px;border-radius:99px;background:var(--paper-2);overflow:hidden;min-width:14px"><i style="display:block;height:100%;width:' + w + '%;background:' + c.c + '"></i></span>' +
           '<span style="font-family:JBM,monospace;font-size:11px;white-space:nowrap;flex:0 0 auto">' + won(o.amt) + '</span></div>';
@@ -2008,6 +2034,7 @@ function renderChart(list){
   var box = el("chartBox");
   var hint = el("chartHint");
   var mode = chartMode();
+  CHART_LIST = list;
 
   var bs = document.querySelectorAll("#chartSeg button");
   for(var bi=0;bi<bs.length;bi++){
@@ -2030,7 +2057,8 @@ function renderChart(list){
       var dd = new Date(start.getTime());
       dd.setDate(dd.getDate() + i);
       var lab = ((dd.getDate() % 5 === 0) || i === 0) ? dd.getDate() : "";
-      return '<div class="bcol"><div class="bar' + (v?'':' zero') + '" style="height:' + h + 'px"></div><span class="blab">' + lab + '</span></div>';
+      var ds = isoDate(dd);
+      return '<div class="bcol" data-bf="' + ds + '" data-bt="' + ds + '"><div class="bar' + (v?'':' zero') + '" style="height:' + h + 'px"></div><span class="blab">' + lab + '</span></div>';
     }).join("") + '</div>';
     return;
   }
@@ -2049,7 +2077,8 @@ function renderChart(list){
     hint.textContent = periodText() + " 주별";
     box.innerHTML = '<div class="trendrow scroll">' + arr2.map(function(v, i){
       var h = v ? Math.max(6, Math.round(v / wmax * 92)) : 3;
-      return '<div class="tcol"><span class="tval">' + (v?compact(v):"") + '</span>'+
+      var wf2 = addDays(ana.from, i * 7), wt2 = addDays(wf2, 6); if(wt2 > ana.to) wt2 = ana.to;
+      return '<div class="tcol" data-bf="' + wf2 + '" data-bt="' + wt2 + '"><span class="tval">' + (v?compact(v):"") + '</span>'+
         '<div class="tbar' + (v?'':' zero') + '" style="height:' + h + 'px;' + (v?'':'background:var(--line)') + '"></div>'+
         '<span class="tlab">' + (i+1) + '주</span></div>';
     }).join("") + '</div>';
@@ -3752,6 +3781,29 @@ function bind(){
     var sb = e.target.closest("#statBack");
     if(sb){
       closeStatPage();
+      return;
+    }
+    var bb = e.target.closest("[data-bf]");
+    if(bb){
+      var srcList = null;
+      if(el("statPage").classList.contains("show")) srcList = STAT_LIST;
+      else if(e.target.closest("#chartBox")) srcList = CHART_LIST;
+      if(srcList){
+        var bf = bb.getAttribute("data-bf"), bt = bb.getAttribute("data-bt");
+        openFilterList(rangeTitle(bf, bt), srcList.filter(function(x){ return x.date >= bf && x.date <= bt; }), periodText());
+        return;
+      }
+    }
+    var cc = e.target.closest("#statBody [data-cat]");
+    if(cc){
+      var ck = cc.getAttribute("data-cat");
+      openFilterList(catOf(ck).n, STAT_LIST.filter(function(x){ return x.category === ck; }), periodText());
+      return;
+    }
+    var cmb = e.target.closest("#cpBody [data-cat-month]");
+    if(cmb && CP_CAT){
+      var mk2 = cmb.getAttribute("data-cat-month");
+      openFilterList(monthName(mk2), ENTRIES.filter(function(x){ return x.category === CP_CAT && monthOf(x.date) === mk2; }), null);
       return;
     }
     var sr = e.target.closest("#statBody [data-id]");
