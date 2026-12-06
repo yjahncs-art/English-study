@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206133650">
+<meta name="mg-build" content="20261206133830">
 </head>
 <body>
 
@@ -2599,7 +2599,7 @@ function renderSmsPreview(){
     return '<div class="prow' + (s.on ? '' : ' off') + '" data-i="' + i + '">'+
       '<button type="button" class="pcheck' + (s.on ? ' on' : '') + '" data-toggle="' + i + '">✓</button>'+
       '<div class="pmid">'+
-        '<div class="pname">' + esc(d.merchant) + (s.dup ? '<span class="dupe">이미 있음</span>' : '') + '</div>'+
+        '<input class="fin" data-iname="' + i + '" value="' + esc(d.merchant) + '" style="font-size:12.5px;font-weight:700;padding:7px 9px;margin:2px 0 4px">' + (s.dup ? '<div class="pname"><span class="dupe">이미 있음</span></div>' : '') +
         '<div class="pmeta">' + d.date + (d.time ? " " + d.time : "") + (d.card ? " · " + esc(d.card) : "") + (d.pay ? " · " + esc(d.pay) : "") + '</div>'+
         '<select class="psel" data-cat-sel="' + i + '">' +
           CATS.map(function(c){
@@ -3445,6 +3445,10 @@ function bind(){
   /* 월 이동 · 오늘 · 달력 */
   el("prevMonth").addEventListener("click", function(){ goMonth(-1); });
   el("nextMonth").addEventListener("click", function(){ goMonth(1); });
+  document.addEventListener("input", function(e){
+    var inm = e.target.closest("[data-iname]");
+    if(inm && ui.sms){ var ix = parseInt(inm.getAttribute("data-iname"),10); if(ui.sms[ix]) ui.sms[ix].d.merchant = inm.value; }
+  });
   var smsEl = el("smsText");
   if(smsEl) smsEl.addEventListener("paste", function(){ setTimeout(function(){ if(smsEl.value.trim()) doParse(); }, 60); });
   var amtEl = el("fAmount");
