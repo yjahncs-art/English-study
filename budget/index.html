@@ -165,9 +165,28 @@ input,select,textarea{font:inherit;color:inherit}
 .gseg button{padding:5px 7px;border-radius:8px;font-size:10.5px;font-weight:800;color:var(--ink-3);background:var(--paper-2);border:1px solid transparent}
 .gseg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
-.lg.click{cursor:pointer;border-radius:10px;padding:3px 4px;margin:-3px -4px}
+.lg{display:flex;align-items:center;gap:7px;padding:4px 0}
+.lg.click{cursor:pointer;border-radius:10px;padding:5px 4px;margin:-1px -4px}
 .lg.click:active{background:var(--paper-2)}
+.lg .ln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg .lvals{margin-left:auto;display:flex;align-items:baseline;gap:6px;flex:0 0 auto}
 .lg .chev{color:var(--ink-3);font-size:11px;margin-left:2px}
+.lgmore{cursor:pointer;font-size:11px;color:var(--ink-3);padding:6px 0 0}
+.lgmore:active{opacity:.6}
+
+.catpage{position:fixed;inset:0;z-index:130;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px calc(30px + env(safe-area-inset-bottom));display:none}
+.catpage.show{display:block}
+.cphead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 0 10px;background:var(--bg)}
+.cpback{width:38px;height:38px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:20px;line-height:1;color:var(--ink)}
+.cpname{font-family:Jua,sans-serif;font-size:19px;font-weight:400}
+.cpcard{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.cpbig{font-family:JBM,monospace;font-size:29px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
+.cpsub{font-size:11px;color:var(--ink-3);line-height:1.6;margin-top:3px}
+.cpline{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line-2)}
+.cpline:last-child{border-bottom:0}
+.cpd{font-size:10.5px;color:var(--ink-3);flex:0 0 42px;font-variant-numeric:tabular-nums}
+.cpm{flex:1;min-width:0;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpa{font-family:JBM,monospace;font-size:13px;font-weight:700;white-space:nowrap}
 .trendtop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 3px}
 .trendbig{font-family:JBM,monospace;font-size:23px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
 .trendchg{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--paper-2);color:var(--ink-2)}
@@ -740,11 +759,20 @@ body.locked .app{display:none}
   </div>
 </div>
 
-<!-- 카테고리 추이 -->
-<div class="modal" id="trendModal" hidden>
+<!-- 카테고리 상세 페이지 -->
+<div class="catpage" id="catPage">
+  <div class="cphead">
+    <button class="cpback" type="button" id="catBack">‹</button>
+    <span class="cpname" id="cpName">카테고리</span>
+  </div>
+  <div id="cpBody"></div>
+</div>
+
+<!-- 카테고리 전체 목록 -->
+<div class="modal" id="catListModal" hidden>
   <div class="sheet">
-    <div class="sheethead"><h3 id="trendTitle">카테고리 추이</h3><button type="button" class="sclose" data-close="trend">✕</button></div>
-    <div id="trendBody"></div>
+    <div class="sheethead"><h3>카테고리 전체</h3><button type="button" class="sclose" data-close="catlist">✕</button></div>
+    <div id="catListBody"></div>
   </div>
 </div>
 
@@ -1403,8 +1431,8 @@ function renderStats(){
       var pct = Math.round(o.amt / posTotal * 100);
       return '<div class="lg click" data-cat="' + esc(o.k) + '"><span class="dot" style="background:' + c.c + '"></span>'+
         '<span class="ln">' + c.e + ' ' + esc(c.n) + '</span>'+
-        '<span class="lv">' + won(o.amt) + '</span><span class="lp">' + pct + '%</span><span class="chev">›</span></div>';
-    }).join("") + (by.length > 5 ? '<div class="lg" style="opacity:.7"><span class="ln">외 ' + (by.length-5) + '개 카테고리</span></div>' : "");
+        '<span class="lvals"><span class="lv">' + won(o.amt) + '</span><span class="lp">' + pct + '%</span></span><span class="chev">›</span></div>';
+    }).join("") + (by.length > 5 ? '<div class="lgmore" id="catMore">외 ' + (by.length-5) + '개 카테고리 전체 보기 ›</div>' : "");
   }
 
   renderChart(list);
@@ -1413,8 +1441,7 @@ function renderStats(){
   renderInsights(list, total, income);
 }
 
-function openCatTrend(key){
-  if(!key) return;
+function catData(key){
   var c = catOf(key);
   var endM = monthOf(ana.to);
   var months = [];
@@ -1430,47 +1457,106 @@ function openCatTrend(key){
   var prevTo = isoDate(pto);
 
   var cur = 0, prev = 0;
+  var items = [];
   ENTRIES.forEach(function(e){
     if(isIncome(e) || e.category !== key || e.amount <= 0) return;
     var mi = months.indexOf(monthOf(e.date));
     if(mi >= 0) sums[mi] += e.amount;
-    if(e.date >= ana.from && e.date <= ana.to) cur += e.amount;
-    else if(e.date >= prevFrom && e.date <= prevTo) prev += e.amount;
+    if(e.date >= ana.from && e.date <= ana.to){
+      cur += e.amount;
+      items.push(e);
+    }else if(e.date >= prevFrom && e.date <= prevTo){
+      prev += e.amount;
+    }
   });
+  items.sort(function(a,b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
 
   var max = Math.max.apply(null, sums.concat([1]));
   var avg = Math.round(sums.reduce(function(a,b){ return a+b; }, 0) / 12);
   var maxIdx = 0;
   sums.forEach(function(v,i){ if(v > sums[maxIdx]) maxIdx = i; });
 
+  var byM = {};
+  items.forEach(function(e){
+    var k = e.merchant || "이름 없음";
+    if(!byM[k]) byM[k] = {n:0, amt:0};
+    byM[k].n++;
+    byM[k].amt += e.amount;
+  });
+  var merchants = Object.keys(byM).map(function(k){ return {name:k, n:byM[k].n, amt:byM[k].amt}; })
+    .sort(function(a,b){ return b.amt - a.amt; }).slice(0,5);
+
+  return {c:c, months:months, sums:sums, cur:cur, prev:prev, max:max, avg:avg, maxIdx:maxIdx, items:items, merchants:merchants};
+}
+
+function openCatList(){
+  var list = expensesOf(rangeEntries());
+  var total = sum(list);
+  var by = groupByCat(list);
+  el("catListBody").innerHTML = by.map(function(o){
+    var c = catOf(o.k);
+    var pct = total ? Math.round(o.amt / total * 100) : 0;
+    return '<div class="lg click" data-cat="' + esc(o.k) + '"><span class="dot" style="background:' + c.c + '"></span>' +
+      '<span class="ln">' + c.e + ' ' + esc(c.n) + '</span>' +
+      '<span class="lvals"><span class="lv">' + won(o.amt) + '</span><span class="lp">' + pct + '%</span></span><span class="chev">›</span></div>';
+  }).join("") || '<div style="font-size:12px;color:var(--ink-3)">지출 기록이 없어요</div>';
+  el("catListModal").hidden = false;
+}
+
+function openCatPage(key){
+  if(!key) return;
+  var d = catData(key);
+  var c = d.c;
   var chg;
-  if(prev > 0){
-    var pct = Math.round((cur - prev) / prev * 100);
+  if(d.prev > 0){
+    var pct = Math.round((d.cur - d.prev) / d.prev * 100);
     chg = '<span class="trendchg ' + (pct > 0 ? 'up' : (pct < 0 ? 'down' : '')) + '">' +
       (pct > 0 ? '▲ ' : (pct < 0 ? '▼ ' : '')) + Math.abs(pct) + '%</span>';
-  }else if(cur > 0){
+  }else if(d.cur > 0){
     chg = '<span class="trendchg up">새로 생김</span>';
   }else{
     chg = '<span class="trendchg">기록 없음</span>';
   }
 
-  el("trendTitle").textContent = c.e + ' ' + c.n + ' 추이';
-  var bars = months.map(function(m, i){
-    var v = sums[i];
-    var h = v ? Math.max(7, Math.round(v / max * 108)) : 3;
-    var inPeriod = (m >= monthOf(ana.from) && m <= endM);
-    var col = inPeriod ? c.c : 'var(--line)';
-    return '<div class="tcol"><div class="tbar" style="height:' + h + 'px;background:' + col + '"></div>' +
+  var bars = d.months.map(function(m, i){
+    var v = d.sums[i];
+    var h = v ? Math.max(7, Math.round(v / d.max * 96)) : 3;
+    var inPeriod = (m >= monthOf(ana.from) && m <= monthOf(ana.to));
+    return '<div class="tcol"><div class="tbar" style="height:' + h + 'px;background:' + (inPeriod ? c.c : 'var(--line)') + '"></div>' +
       '<span class="tlabel">' + (parseInt(m.slice(5,7),10)) + '월</span></div>';
   }).join("");
 
-  el("trendBody").innerHTML =
-    '<div class="trendtop"><span class="trendbig">' + won(cur) + '</span>' + chg + '</div>' +
-    '<div class="trendsub">' + esc(periodText()) + ' 기준 · 지난 같은 기간 ' + won(prev) + '<br>' +
-    '최근 12개월 월평균 ' + won(avg) + (sums[maxIdx] ? ' · 가장 많았던 달 ' + parseInt(months[maxIdx].slice(5,7),10) + '월 ' + won(sums[maxIdx]) : '') + '</div>' +
-    '<div class="tbars">' + bars + '</div>' +
-    '<div class="tlegend"><span><i style="background:' + c.c + '"></i>분석 기간</span><span><i style="background:var(--line)"></i>그 밖</span></div>';
-  el("trendModal").hidden = false;
+  var rows = d.items.slice(0, 60).map(function(e){
+    return '<div class="cpline"><span class="cpd">' + esc(e.date.slice(5).replace("-", ".")) + '</span>' +
+      '<span class="cpm">' + esc(e.merchant) + '</span>' +
+      '<span class="cpa">' + won(e.amount) + '</span></div>';
+  }).join("") || '<div style="font-size:12px;color:var(--ink-3)">이 기간에는 기록이 없어요</div>';
+
+  var mrows = d.merchants.map(function(m){
+    return '<div class="cpline"><span class="cpm">' + esc(m.name) + '</span>' +
+      '<span class="cpd" style="flex:0 0 auto">' + m.n + '회</span>' +
+      '<span class="cpa">' + won(m.amt) + '</span></div>';
+  }).join("");
+
+  el("cpName").textContent = c.e + " " + c.n;
+  el("cpBody").innerHTML =
+    '<div class="cpcard">' +
+      '<div class="cpbig">' + won(d.cur) + '원 ' + chg + '</div>' +
+      '<div class="cpsub">' + esc(periodText()) + ' · ' + d.items.length + '건<br>지난 같은 기간 ' + won(d.prev) + '원 · 최근 12개월 월평균 ' + won(d.avg) + '원' +
+      (d.sums[d.maxIdx] ? ' · 가장 많았던 달 ' + parseInt(d.months[d.maxIdx].slice(5,7),10) + '월' : '') + '</div>' +
+    '</div>' +
+    '<div class="cpcard"><div class="tbars">' + bars + '</div>' +
+      '<div class="tlegend"><span><i style="background:' + c.c + '"></i>분석 기간</span><span><i style="background:var(--line)"></i>그 밖</span></div></div>' +
+    (mrows ? '<div class="cpcard"><div style="font-size:11px;font-weight:800;color:var(--ink-3);margin-bottom:4px">많이 쓴 곳</div>' + mrows + '</div>' : '') +
+    '<div class="cpcard"><div style="font-size:11px;font-weight:800;color:var(--ink-3);margin-bottom:4px">내역' + (d.items.length > 60 ? ' · 최근 60건' : '') + '</div>' + rows + '</div>';
+
+  el("catPage").classList.add("show");
+  el("catPage").scrollTop = 0;
+}
+
+function closeCatPage(){
+  var p = el("catPage");
+  if(p) p.classList.remove("show");
 }
 
 function renderGroups(list){
@@ -3061,12 +3147,21 @@ function bind(){
       if(which === "cat") el("catModal").hidden = true;
       if(which === "period") el("periodModal").hidden = true;
       if(which === "del") el("delModal").hidden = true;
-      if(which === "trend") el("trendModal").hidden = true;
+      if(which === "catlist") el("catListModal").hidden = true;
       return;
     }
-    var lgc = e.target.closest("#catLegend [data-cat]");
+    var lgc = e.target.closest("#catLegend [data-cat], #catListBody [data-cat]");
     if(lgc){
-      openCatTrend(lgc.getAttribute("data-cat"));
+      el("catListModal").hidden = true;
+      openCatPage(lgc.getAttribute("data-cat"));
+      return;
+    }
+    if(e.target.closest("#catMore")){
+      openCatList();
+      return;
+    }
+    if(e.target.closest("#catBack")){
+      closeCatPage();
       return;
     }
     var dopt = e.target.closest("[data-del]");
