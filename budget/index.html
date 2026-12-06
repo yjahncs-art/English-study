@@ -157,6 +157,22 @@ input,select,textarea{font:inherit;color:inherit}
 .gseg button{padding:5px 7px;border-radius:8px;font-size:10.5px;font-weight:800;color:var(--ink-3);background:var(--paper-2);border:1px solid transparent}
 .gseg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
+.lg.click{cursor:pointer;border-radius:10px;padding:3px 4px;margin:-3px -4px}
+.lg.click:active{background:var(--paper-2)}
+.lg .chev{color:var(--ink-3);font-size:11px;margin-left:2px}
+.trendtop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 3px}
+.trendbig{font-family:JBM,monospace;font-size:23px;font-weight:700;letter-spacing:-.02em}
+.trendchg{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--paper-2);color:var(--ink-2)}
+.trendchg.up{background:var(--coral-soft);color:var(--coral-ink)}
+.trendchg.down{background:#E4F3EA;color:#2F7A55}
+.trendsub{font-size:11px;color:var(--ink-3);margin-bottom:14px;line-height:1.55}
+.tbars{display:flex;align-items:flex-end;gap:5px;height:132px;padding:0 0 2px}
+.tcol{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.tbar{width:100%;max-width:22px;border-radius:5px 5px 3px 3px;background:var(--line);min-height:3px;transition:height .2s}
+.tlabel{font-size:8.5px;color:var(--ink-3);white-space:nowrap;margin-top:2px}
+.tlegend{display:flex;gap:12px;font-size:10px;color:var(--ink-3);margin-top:10px}
+.tlegend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+
 .repeatrow{display:flex;align-items:center;gap:8px;margin-top:16px;padding:12px 13px;border-radius:14px;border:1px solid var(--line);background:var(--paper-2)}
 .repeatrow input{width:18px;height:18px;accent-color:var(--coral);flex:0 0 auto}
 .repeatrow .rt{font-size:13px;font-weight:800}
@@ -625,6 +641,7 @@ body.locked .app{display:none}
           <div class="donut" id="donut"><div class="dhole"><span class="dt">지출 합계</span><span class="dv" id="donutTotal">0원</span></div></div>
           <div class="legend" id="catLegend"></div>
         </div>
+        <div class="hint" id="catHint" style="margin-top:8px;font-size:10.5px;color:var(--ink-3)">카테고리를 누르면 월별 추이를 볼 수 있어요</div>
       </div>
     </div>
 
@@ -712,6 +729,14 @@ body.locked .app{display:none}
       <button class="big ghost" type="button" data-close="period">닫기</button>
       <button class="big" type="button" id="periodGo">이 기간으로 분석</button>
     </div>
+  </div>
+</div>
+
+<!-- 카테고리 추이 -->
+<div class="modal" id="trendModal" hidden>
+  <div class="sheet">
+    <div class="sheethead"><h3 id="trendTitle">카테고리 추이</h3><button type="button" class="sclose" data-close="trend">✕</button></div>
+    <div id="trendBody"></div>
   </div>
 </div>
 
@@ -1336,16 +1361,76 @@ function renderStats(){
     el("catLegend").innerHTML = by.slice(0,5).map(function(o){
       var c = catOf(o.k);
       var pct = Math.round(o.amt / posTotal * 100);
-      return '<div class="lg"><span class="dot" style="background:' + c.c + '"></span>'+
+      return '<div class="lg click" data-cat="' + esc(o.k) + '"><span class="dot" style="background:' + c.c + '"></span>'+
         '<span class="ln">' + c.e + ' ' + esc(c.n) + '</span>'+
-        '<span class="lv">' + won(o.amt) + '</span><span class="lp">' + pct + '%</span></div>';
-    }).join("");
+        '<span class="lv">' + won(o.amt) + '</span><span class="lp">' + pct + '%</span><span class="chev">›</span></div>';
+    }).join("") + (by.length > 5 ? '<div class="lg" style="opacity:.7"><span class="ln">외 ' + (by.length-5) + '개 카테고리</span></div>' : "");
   }
 
   renderChart(list);
   renderMerchants(list);
   renderGroups(list);
   renderInsights(list, total, income);
+}
+
+function openCatTrend(key){
+  if(!key) return;
+  var c = catOf(key);
+  var endM = monthOf(ana.to);
+  var months = [];
+  for(var i=11;i>=0;i--) months.push(addMonths(endM, -i));
+  var sums = months.map(function(){ return 0; });
+
+  var len = dayDiff(ana.from, ana.to);
+  var pd = parseDate(ana.from);
+  pd.setDate(pd.getDate() - len);
+  var prevFrom = isoDate(pd);
+  var pto = parseDate(ana.from);
+  pto.setDate(pto.getDate() - 1);
+  var prevTo = isoDate(pto);
+
+  var cur = 0, prev = 0;
+  ENTRIES.forEach(function(e){
+    if(isIncome(e) || e.category !== key || e.amount <= 0) return;
+    var mi = months.indexOf(monthOf(e.date));
+    if(mi >= 0) sums[mi] += e.amount;
+    if(e.date >= ana.from && e.date <= ana.to) cur += e.amount;
+    else if(e.date >= prevFrom && e.date <= prevTo) prev += e.amount;
+  });
+
+  var max = Math.max.apply(null, sums.concat([1]));
+  var avg = Math.round(sums.reduce(function(a,b){ return a+b; }, 0) / 12);
+  var maxIdx = 0;
+  sums.forEach(function(v,i){ if(v > sums[maxIdx]) maxIdx = i; });
+
+  var chg;
+  if(prev > 0){
+    var pct = Math.round((cur - prev) / prev * 100);
+    chg = '<span class="trendchg ' + (pct > 0 ? 'up' : (pct < 0 ? 'down' : '')) + '">' +
+      (pct > 0 ? '▲ ' : (pct < 0 ? '▼ ' : '')) + Math.abs(pct) + '%</span>';
+  }else if(cur > 0){
+    chg = '<span class="trendchg up">새로 생김</span>';
+  }else{
+    chg = '<span class="trendchg">기록 없음</span>';
+  }
+
+  el("trendTitle").textContent = c.e + ' ' + c.n + ' 추이';
+  var bars = months.map(function(m, i){
+    var v = sums[i];
+    var h = v ? Math.max(7, Math.round(v / max * 108)) : 3;
+    var inPeriod = (m >= monthOf(ana.from) && m <= endM);
+    var col = inPeriod ? c.c : 'var(--line)';
+    return '<div class="tcol"><div class="tbar" style="height:' + h + 'px;background:' + col + '"></div>' +
+      '<span class="tlabel">' + (parseInt(m.slice(5,7),10)) + '월</span></div>';
+  }).join("");
+
+  el("trendBody").innerHTML =
+    '<div class="trendtop"><span class="trendbig">' + won(cur) + '</span>' + chg + '</div>' +
+    '<div class="trendsub">' + esc(periodText()) + ' 기준 · 지난 같은 기간 ' + won(prev) + '<br>' +
+    '최근 12개월 월평균 ' + won(avg) + (sums[maxIdx] ? ' · 가장 많았던 달 ' + parseInt(months[maxIdx].slice(5,7),10) + '월 ' + won(sums[maxIdx]) : '') + '</div>' +
+    '<div class="tbars">' + bars + '</div>' +
+    '<div class="tlegend"><span><i style="background:' + c.c + '"></i>분석 기간</span><span><i style="background:var(--line)"></i>그 밖</span></div>';
+  el("trendModal").hidden = false;
 }
 
 function renderGroups(list){
@@ -2907,6 +2992,12 @@ function bind(){
       if(which === "cat") el("catModal").hidden = true;
       if(which === "period") el("periodModal").hidden = true;
       if(which === "del") el("delModal").hidden = true;
+      if(which === "trend") el("trendModal").hidden = true;
+      return;
+    }
+    var lgc = e.target.closest("#catLegend [data-cat]");
+    if(lgc){
+      openCatTrend(lgc.getAttribute("data-cat"));
       return;
     }
     var dopt = e.target.closest("[data-del]");
@@ -3034,23 +3125,19 @@ function exportVault(){
     toast("백업을 만들지 못했어요");
   }
 }
-
 function enterApp(){
   document.body.classList.remove("locked");
   var lw = el("lockWrap");
   if(lw) lw.style.display = "none";
   boot();
 }
-
 function startLock(){
   document.body.classList.add("locked");
-
   if(!window.crypto || !window.crypto.subtle){
     el("lockMsg").textContent = "이 브라우저에서는 암호화를 쓸 수 없어요. https 주소로 열어 주세요.";
     el("unlockBtn").disabled = true;
     return;
   }
-
   var meta = null;
   try{ meta = JSON.parse(REAL.getItem("mg_meta") || "null"); }catch(e){}
   if(!meta){
@@ -3058,7 +3145,6 @@ function startLock(){
     el("lockSetup").hidden = false;
     el("lockMsg").textContent = "처음이네요. 기록을 잠글 암호를 정해 주세요.";
   }
-
   el("restoreBtn").addEventListener("click", function(){ el("restoreFile").click(); });
   el("restoreFile").addEventListener("change", function(){
     var f = this.files && this.files[0];
@@ -3076,15 +3162,12 @@ function startLock(){
     });
     this.value = "";
   });
-
   el("unlockBtn").addEventListener("click", function(){
     el("lockErr").textContent = "";
     var btn = el("unlockBtn");
     btn.disabled = true;
     btn.textContent = "여는 중…";
-
     var finish = function(){ btn.disabled = false; btn.textContent = "열기"; };
-
     if(restorePack){
       var rmeta = restorePack.meta;
       deriveKey(el("pw").value, ub64(rmeta.salt), rmeta.iter).then(function(rk){
@@ -3099,13 +3182,9 @@ function startLock(){
             finish();
           });
         });
-      }).catch(function(){
-        el("lockErr").textContent = "암호가 맞지 않아요.";
-        finish();
-      });
+      }).catch(function(){ el("lockErr").textContent = "암호가 맞지 않아요."; finish(); });
       return;
     }
-
     if(!meta){
       var p1 = el("pw1").value, p2 = el("pw2").value;
       if(p1.length < 6){ el("lockErr").textContent = "암호는 6자 이상으로 정해 주세요."; finish(); return; }
@@ -3123,13 +3202,9 @@ function startLock(){
             finish();
           });
         });
-      }).catch(function(){
-        el("lockErr").textContent = "암호를 설정하지 못했어요.";
-        finish();
-      });
+      }).catch(function(){ el("lockErr").textContent = "암호를 설정하지 못했어요."; finish(); });
       return;
     }
-
     deriveKey(el("pw").value, ub64(meta.salt), meta.iter).then(function(key){
       return decJSON(key, meta.check).then(function(){
         var data = null;
@@ -3142,12 +3217,10 @@ function startLock(){
           finish();
         });
       });
-    }).catch(function(){
-      el("lockErr").textContent = "암호가 맞지 않아요.";
-      finish();
-    });
+    }).catch(function(){ el("lockErr").textContent = "암호가 맞지 않아요."; finish(); });
   });
 }
+
 
 /* ════════════════ 시작 ════════════════ */
 function boot(){
