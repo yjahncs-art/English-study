@@ -204,6 +204,10 @@ input,select,textarea{font:inherit;color:inherit}
 .repeatrow input{width:18px;height:18px;accent-color:var(--coral);flex:0 0 auto}
 .repeatrow .rt{font-size:13px;font-weight:800}
 .repeatrow .rhint{font-size:10.5px;color:var(--ink-3);margin-left:auto}
+.paychips{display:flex;gap:6px;margin-bottom:12px}
+.pchip{flex:1;padding:11px 4px;border-radius:12px;border:1px solid var(--line);background:var(--paper-2);font-size:12px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.pchip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pchip:active{transform:scale(.98)}
 .recmark{font-size:10px;margin-left:4px}
 .delopts{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
 .delopts button{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:14px;background:var(--paper-2);border:1px solid var(--line);font-size:13.5px;font-weight:800;text-align:left}
@@ -570,13 +574,21 @@ body.locked .app{display:none}
             </div>
           </div>
 
-          <div class="frow">
+          <label class="flabel">결제 수단</label>
+          <div class="paychips" id="payChips">
+            <button type="button" class="pchip on" data-method="카드">💳 카드</button>
+            <button type="button" class="pchip" data-method="현금">💵 현금</button>
+            <button type="button" class="pchip" data-method="체크">🏦 체크</button>
+            <button type="button" class="pchip" data-method="계좌이체">🏧 계좌이체</button>
+          </div>
+
+          <div class="frow" id="payDetail">
             <div>
               <label class="flabel" for="fCard">카드</label>
               <input class="fin" id="fCard" type="text" placeholder="우리카드 9358">
             </div>
             <div>
-              <label class="flabel" for="fPay">결제</label>
+              <label class="flabel" for="fPay">할부</label>
               <input class="fin" id="fPay" type="text" placeholder="일시불">
             </div>
           </div>
@@ -1314,7 +1326,7 @@ function rowHTML(e){
   return '<button type="button" class="row" data-id="' + esc(e.id) + '">' +
     '<span class="ric" style="background:' + c.c + '22">' + c.e + '</span>' +
     '<span class="rtext"><span class="rmain">' + esc(e.merchant) + (e.rid ? '<span class="recmark">🔁</span>' : '') + '</span>' +
-    '<span class="rsub">' + esc(c.n) + (e.time ? ' · ' + esc(e.time) : '') + (e.card ? ' · ' + esc(e.card) : '') + '</span></span>' +
+    '<span class="rsub">' + esc(c.n) + (e.time ? ' · ' + esc(e.time) : '') + (e.card ? ' · ' + esc(e.card) : ((methodOf(e) && methodOf(e) !== '카드') ? ' · ' + esc(methodOf(e)) : '')) + '</span></span>' +
     '<span class="ramt' + (inc ? ' inc' : (e.amount < 0 ? ' neg' : '')) + '">' + (inc ? '+' : '') + won(e.amount) + '</span>' +
   '</button>';
 }
@@ -1826,6 +1838,24 @@ function toast(msg){
 /* ════════════════ 폼 ════════════════ */
 var selCat = "food";
 var curKind = "expense";
+var curMethod = "카드";
+
+function methodOf(e){
+  if(!e) return "";
+  if(e.method) return e.method;
+  if(e.pay === "현금" || e.pay === "체크" || e.pay === "계좌이체") return e.pay;
+  if(e.card) return "카드";
+  return curMethod || "카드";
+}
+
+function renderMethod(){
+  var bs = document.querySelectorAll("#payChips .pchip");
+  for(var i=0;i<bs.length;i++){
+    bs[i].classList.toggle("on", bs[i].getAttribute("data-method") === curMethod);
+  }
+  var det = el("payDetail");
+  if(det) det.style.display = (curKind === "income" || curMethod === "현금" || curMethod === "계좌이체") ? "none" : "";
+}
 
 function renderKind(){
   var bs = document.querySelectorAll("#kindSeg button");
@@ -1836,6 +1866,9 @@ function renderKind(){
   if(ml) ml.textContent = (curKind === "income") ? "수입처" : "가맹점";
   var mi = el("fMerchant");
   if(mi) mi.placeholder = (curKind === "income") ? "예: 11월 급여" : "예: 에스타시온";
+  var pc = el("payChips");
+  if(pc) pc.style.display = (curKind === "income") ? "none" : "";
+  renderMethod();
 }
 function setKind(k, keepCat){
   curKind = k;
@@ -1875,8 +1908,10 @@ function resetForm(){
   var rp = el("fRepeat");
   if(rp) rp.checked = false;
   curKind = "expense";
+  curMethod = "카드";
   selCat = "food";
   renderKind();
+  renderMethod();
   renderCatChips();
   el("saveBtn").textContent = "저장하기";
   el("deleteBtn").hidden = true;
@@ -1899,8 +1934,10 @@ function openEdit(id){
   el("fDate").value = e.date || todayStr();
   el("fTime").value = e.time || "";
   el("fCard").value = e.card || "";
-  el("fPay").value = e.pay || "";
+  el("fPay").value = (e.pay === "현금" || e.pay === "체크" || e.pay === "계좌이체") ? "" : (e.pay || "");
   el("fMemo").value = e.memo || "";
+  curMethod = methodOf(e) || "카드";
+  renderMethod();
   var rp2 = el("fRepeat");
   if(rp2) rp2.checked = !!(e.rid && RULES[e.rid] && RULES[e.rid].active);
   curKind = isIncome(e) ? "income" : "expense";
@@ -2993,8 +3030,13 @@ function bind(){
       category: selCat,
       card: (el("fCard").value || "").trim(),
       pay: (el("fPay").value || "").trim(),
+      method: curMethod,
       memo: (el("fMemo").value || "").trim()
     };
+    if(curMethod === "현금" || curMethod === "계좌이체"){
+      e.card = "";
+      e.pay = "";
+    }
 
     if(repeat){
       var rid = (prev && prev.rid) || newRid();
@@ -3005,6 +3047,7 @@ function bind(){
       rule.category = e.category;
       rule.card = e.card;
       rule.pay = e.pay;
+      rule.method = e.method;
       rule.memo = e.memo;
       rule.time = e.time;
       rule.day = parseInt(e.date.slice(8,10), 10) || 1;
@@ -3220,6 +3263,8 @@ function bind(){
     }
     var kb = e.target.closest("#kindSeg [data-kind]");
     if(kb){ setKind(kb.getAttribute("data-kind")); return; }
+    var mb = e.target.closest("#payChips [data-method]");
+    if(mb){ curMethod = mb.getAttribute("data-method"); renderMethod(); return; }
   });
 }
 
