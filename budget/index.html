@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206131409">
+<meta name="mg-build" content="20261206131432">
 </head>
 <body>
 
@@ -1909,7 +1909,12 @@ function buildCardCheck(){
   var cm0 = curMonth();
   var monthAll = expensesOf(monthEntries(cm0));
   var cardMap = {};
-  monthAll.forEach(function(e){ var k = e.card || (e.method === "현금" ? "현금" : "카드 미기재"); cardMap[k] = (cardMap[k] || 0) + e.amount; });
+  monthAll.forEach(function(e){
+    var m = e.method || (e.card ? "카드" : "");
+    if(m !== "카드" && m !== "체크" && !e.card) return;
+    var k = e.card || "카드(이름 없음)";
+    cardMap[k] = (cardMap[k] || 0) + e.amount;
+  });
   var cardKeys = Object.keys(cardMap).sort(function(a,b){ return cardMap[b] - cardMap[a]; });
   var nowD = new Date();
   var emptyDays = [];
@@ -3844,7 +3849,7 @@ function bind(){
     var cd = e.target.closest("[data-card]");
     if(cd){
       var cn = cd.getAttribute("data-card");
-      var cmL = expensesOf(monthEntries(curMonth())).filter(function(x){ return (x.card || (x.method === "현금" ? "현금" : "카드 미기재")) === cn; });
+      var cmL = expensesOf(monthEntries(curMonth())).filter(function(x){ var m2 = x.method || (x.card ? "카드" : ""); return (x.card || "카드(이름 없음)") === cn && (m2 === "카드" || m2 === "체크" || x.card); });
       openFilterList((parseInt(curMonth().slice(5,7),10)) + "월 · " + cn, cmL, null);
       return;
     }
