@@ -489,7 +489,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206125040">
+<meta name="mg-build" content="20261206125348">
 </head>
 <body>
 
@@ -762,7 +762,7 @@ body.locked .app{display:none}
   </section>
 
   <section id="view-money" hidden>
-    <div class="periodbar" style="margin-bottom:10px"><div class="pbtn" style="width:100%;justify-content:center">💰 내 소비에 맞춘 돈 공부</div></div>
+    <div class="sec" style="margin-top:2px"><h2>💰 내 소비에 맞춘 돈 공부</h2></div>
     <div id="moneyBody"></div>
   </section>
 
@@ -1885,9 +1885,9 @@ function renderMoney(){
     '<div class="sec"><h2>📊 내 소비 요약</h2><div class="card">' +
       '<div style="font-size:11px;color:var(--ink-3)">최근 90일</div>' +
       '<div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap">' +
-        '<div><div style="font-size:10.5px;color:var(--ink-3)">수입</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700">' + won(inc) + '</div></div>' +
-        '<div><div style="font-size:10.5px;color:var(--ink-3)">지출</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700">' + won(exp) + '</div></div>' +
-        '<div><div style="font-size:10.5px;color:var(--ink-3)">저축률</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700;color:var(--mint)">' + (rate === null ? "-" : rate + "%") + '</div></div>' +
+        '<div data-stat="income" style="cursor:pointer"><div style="font-size:10.5px;color:var(--ink-3)">수입 ›</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700">' + won(inc) + '</div></div>' +
+        '<div data-stat="expense" style="cursor:pointer"><div style="font-size:10.5px;color:var(--ink-3)">지출 ›</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700">' + won(exp) + '</div></div>' +
+        '<div data-stat="balance" style="cursor:pointer"><div style="font-size:10.5px;color:var(--ink-3)">저축률 ›</div><div style="font-family:JBM,monospace;font-size:16px;font-weight:700;color:var(--mint)">' + (rate === null ? "-" : rate + "%") + '</div></div>' +
       '</div>' +
       '<div style="display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:12px;background:var(--paper-2)">' +
         '<i style="width:' + Math.round(byG.fixed / gtot * 100) + '%;background:#8FB6E8"></i>' +
