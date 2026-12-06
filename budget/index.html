@@ -410,6 +410,12 @@ input,select,textarea{font:inherit;color:inherit}
 .blab{font-size:9px;color:var(--ink-3);height:11px;line-height:11px;font-family:"JetBrains Mono",monospace}
 
 .trendrow{display:flex;align-items:flex-end;gap:8px;min-height:70px;margin-top:8px;padding-top:4px}
+.trendrow.scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.trendrow.scroll::-webkit-scrollbar{display:none}
+.trendrow.scroll .tcol{flex:0 0 40px}
+.bars.scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.bars.scroll::-webkit-scrollbar{display:none}
+.bars.scroll .bcol{flex:0 0 12px}
 .tcol{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
 .tval{font-size:9.5px;color:var(--ink-3);font-family:"JetBrains Mono",monospace;white-space:nowrap}
 .tbar{width:100%;max-width:34px;border-radius:7px 7px 4px 4px;background:linear-gradient(180deg,var(--sky),#A8C6E8)}
@@ -489,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206125533">
+<meta name="mg-build" content="20261206130159">
 </head>
 <body>
 
@@ -762,7 +768,7 @@ body.locked .app{display:none}
   </section>
 
   <section id="view-money" hidden>
-    <div class="sec" style="margin-top:2px"><h2>💰 내 소비에 맞춘 돈 공부</h2></div>
+    <div class="sec" style="margin-top:2px"><h2>💰 내 소비에 맞춘 재테크</h2></div>
     <div id="moneyBody"></div>
   </section>
 
@@ -770,7 +776,7 @@ body.locked .app{display:none}
     <button type="button" data-tab="home" class="on"><span class="ti">📒</span><span>내역</span></button>
     <button type="button" data-tab="add"><span class="ti">✏️</span><span>기록</span></button>
     <button type="button" data-tab="stats"><span class="ti">📊</span><span>분석</span></button>
-    <button type="button" data-tab="money"><span class="ti">💰</span><span>돈정보</span></button>
+    <button type="button" data-tab="money"><span class="ti">💰</span><span>재테크</span></button>
   </nav>
 
   <button class="fab" type="button" id="fabAdd" aria-label="기록 추가">＋</button>
@@ -1723,7 +1729,7 @@ function statChart(list){
     var arr = new Array(n).fill(0);
     list.forEach(function(e){ if(e.amount <= 0) return; var idx = Math.round((parseDate(e.date) - start) / 86400000); if(idx >= 0 && idx < n) arr[idx] += e.amount; });
     var max = Math.max.apply(null, arr.concat([1]));
-    return '<div class="bars">' + arr.map(function(v, i){
+    return '<div class="bars scroll">' + arr.map(function(v, i){
       var h = v ? Math.max(6, Math.round(v / max * 92)) : 3;
       var dd = new Date(start.getTime()); dd.setDate(dd.getDate() + i);
       var lab = ((dd.getDate() % 5 === 0) || i === 0) ? dd.getDate() : "";
@@ -1734,7 +1740,7 @@ function statChart(list){
     var weeks = Math.ceil(n / 7), arr2 = new Array(weeks).fill(0);
     list.forEach(function(e){ if(e.amount <= 0) return; var idx = Math.round((parseDate(e.date) - start) / 86400000); if(idx >= 0 && idx < n) arr2[Math.floor(idx / 7)] += e.amount; });
     var wmax = Math.max.apply(null, arr2.concat([1]));
-    return '<div class="trendrow">' + arr2.map(function(v, i){
+    return '<div class="trendrow scroll">' + arr2.map(function(v, i){
       var h = v ? Math.max(6, Math.round(v / wmax * 92)) : 3;
       return '<div class="tcol"><span class="tval">' + (v ? compact(v) : '') + '</span><div class="tbar" style="height:' + h + 'px;' + (v ? '' : 'background:var(--line)') + '"></div><span class="tlab">' + (i + 1) + '주</span></div>';
     }).join("") + '</div>';
@@ -1743,7 +1749,7 @@ function statChart(list){
   while(cur <= last && mons.length < 36){ mons.push(cur); cur = addMonths(cur, 1); }
   var vals = mons.map(function(mk){ return sum(list.filter(function(e){ return monthOf(e.date) === mk; })); });
   var mmax = Math.max.apply(null, vals.concat([1]));
-  return '<div class="trendrow">' + mons.map(function(mk, i){
+  return '<div class="trendrow scroll">' + mons.map(function(mk, i){
     var v = vals[i], h = v ? Math.max(6, Math.round(v / mmax * 92)) : 3;
     return '<div class="tcol"><span class="tval">' + (v ? compact(v) : '') + '</span><div class="tbar" style="height:' + h + 'px;' + (v ? '' : 'background:var(--line)') + '"></div><span class="tlab">' + parseInt(mk.slice(5,7),10) + '월</span></div>';
   }).join("") + '</div>';
@@ -1880,6 +1886,8 @@ function renderMoney(){
   if(rate !== null) tips.push("저축률은 " + rate + "%예요. " + (rate >= 30 ? "훌륭해요. 남는 돈을 비상금 → 노후 순서로 나눠 담아 보세요." : (rate >= 10 ? "월급날 다음 날 자동이체로 10%만 먼저 떼어 두면 훨씬 수월해져요." : "지출이 수입을 거의 따라가고 있어요. 먼저 새는 돈부터 찾아보는 게 좋아요.")));
   if(topCat) tips.push("가장 많이 쓴 건 " + topCat.n + "이에요. 여기서 10%만 줄이면 최근 90일 기준 약 " + won(Math.round(byCat[0].amt * 0.1)) + "원이 남아요.");
   if(rules) tips.push("매달 반복으로 등록된 항목이 " + rules + "개 있어요. 실제로 계속 나가는지 한 번씩 확인해 보세요.");
+  var interest = sum(expensesOf(all).filter(function(e){ return e.category === "interest"; }));
+  if(interest > 0) tips.push("이자로 나간 돈이 최근 90일 " + won(interest) + "원이에요. 금리를 낮춰 갈아타는 것만으로도 매달 나가는 돈이 줄어요.");
 
   box.innerHTML =
     '<div class="sec"><h2>📊 내 소비 요약</h2><div class="card">' +
@@ -1930,6 +1938,17 @@ function renderMoney(){
       '· <b>의료비·교육비·신용카드</b> — 연말정산 때 빠뜨리기 쉬운 공제예요.' +
       '</div>' +
       '<div style="font-size:10.5px;color:var(--ink-3);margin-top:10px;line-height:1.6">제도와 한도는 해마다 바뀔 수 있어요. 신청 전 홈택스에서 꼭 확인하세요.</div>' +
+    '</div></div>' +
+
+    '<div class="sec"><h2>🏦 지금 상품 찾아보기</h2><div class="card">' +
+      '<div style="font-size:12px;line-height:1.8;color:var(--ink-2)">금리는 매일 바뀌어서, 아래 비교처에서 오늘 기준으로 확인하는 게 가장 정확해요.</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">' +
+        '<a class="fbtn" style="text-decoration:none;text-align:center" href="https://finlife.fss.or.kr">금융상품 한눈에</a>' +
+        '<a class="fbtn" style="text-decoration:none;text-align:center" href="https://portal.kfb.or.kr">은행연합회</a>' +
+        '<a class="fbtn" style="text-decoration:none;text-align:center" href="https://www.kinfa.or.kr">서민금융진흥원</a>' +
+      '</div>' +
+      '<a href="prompt:지금 금리 좋은 적금·예금 상품을 찾아서 내 소비 패턴에 맞춰 비교해줘" style="display:block;margin-top:12px;padding:12px;border-radius:14px;background:var(--coral-soft);color:var(--coral-ink);font-size:12px;font-weight:800;text-align:center;text-decoration:none">💬 지금 금리 좋은 상품 찾아 달라고 하기</a>' +
+      '<div style="font-size:10.5px;color:var(--ink-3);margin-top:8px;line-height:1.6">예금·적금·ISA·연금저축 중에서 지금 조건이 좋은 곳을 찾아 비교해 드려요.</div>' +
     '</div></div>';
 }
 
@@ -2006,7 +2025,7 @@ function renderChart(list){
     });
     var max = Math.max.apply(null, arr.concat([1]));
     hint.textContent = periodText() + " 일별";
-    box.innerHTML = '<div class="bars">' + arr.map(function(v, i){
+    box.innerHTML = '<div class="bars scroll">' + arr.map(function(v, i){
       var h = v ? Math.max(6, Math.round(v / max * 92)) : 3;
       var dd = new Date(start.getTime());
       dd.setDate(dd.getDate() + i);
@@ -2028,7 +2047,7 @@ function renderChart(list){
     });
     var wmax = Math.max.apply(null, arr2.concat([1]));
     hint.textContent = periodText() + " 주별";
-    box.innerHTML = '<div class="trendrow">' + arr2.map(function(v, i){
+    box.innerHTML = '<div class="trendrow scroll">' + arr2.map(function(v, i){
       var h = v ? Math.max(6, Math.round(v / wmax * 92)) : 3;
       return '<div class="tcol"><span class="tval">' + (v?compact(v):"") + '</span>'+
         '<div class="tbar' + (v?'':' zero') + '" style="height:' + h + 'px;' + (v?'':'background:var(--line)') + '"></div>'+
@@ -2048,7 +2067,7 @@ function renderChart(list){
   });
   var mmax = Math.max.apply(null, vals.concat([1]));
   hint.textContent = periodText() + " 월별";
-  box.innerHTML = '<div class="trendrow">' + mons.map(function(mk, i){
+  box.innerHTML = '<div class="trendrow scroll">' + mons.map(function(mk, i){
     var v = vals[i];
     var h = v ? Math.max(6, Math.round(v / mmax * 92)) : 3;
     return '<div class="tcol"><span class="tval">' + (v?compact(v):"") + '</span>'+
