@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206131111">
+<meta name="mg-build" content="20261206131221">
 </head>
 <body>
 
@@ -584,6 +584,7 @@ body.locked .app{display:none}
 
   <!-- ═══ 기록 ═══ -->
   <section id="view-add" hidden>
+    <div id="cardCheckBox"></div>
     <div class="seg">
       <button type="button" data-mode="manual" class="on">✍️ 직접</button>
       <button type="button" data-mode="sms">📩 문자</button>
@@ -1903,6 +1904,32 @@ function closeStatPage(){
   if(p) p.classList.remove("show");
 }
 
+
+function buildCardCheck(){
+  var cm0 = curMonth();
+  var monthAll = expensesOf(monthEntries(cm0));
+  var cardMap = {};
+  monthAll.forEach(function(e){ var k = e.card || (e.method === "현금" ? "현금" : "카드 미기재"); cardMap[k] = (cardMap[k] || 0) + e.amount; });
+  var cardKeys = Object.keys(cardMap).sort(function(a,b){ return cardMap[b] - cardMap[a]; });
+  var nowD = new Date();
+  var emptyDays = [];
+  for(var dd = 1; dd <= nowD.getDate(); dd++){
+    var ds0 = cm0 + "-" + pad(dd);
+    if(!monthAll.some(function(e){ return e.date === ds0; })) emptyDays.push(dd);
+  }
+  return '<div class="card" style="margin-bottom:12px">' +
+    '<div style="font-size:11.5px;font-weight:800;margin-bottom:6px">💳 카드별 점검 · ' + parseInt(cm0.slice(5,7),10) + '월</div>' +
+    '<div style="font-size:11px;color:var(--ink-3);margin-bottom:6px">기록이 없는 날 ' + emptyDays.length + '일' + (emptyDays.length ? ' (' + emptyDays.slice(0,10).join(', ') + (emptyDays.length > 10 ? '…' : '') + '일)' : '') + '</div>' +
+    (cardKeys.length ? cardKeys.map(function(k){
+      return '<div data-card="' + esc(k) + '" style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line-2);cursor:pointer"><span style="flex:1;min-width:0;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(k) + '</span><span style="font-family:JBM,monospace;font-size:12px;white-space:nowrap">' + won(cardMap[k]) + '</span><span style="color:var(--ink-3)">›</span></div>';
+    }).join("") : '<div style="font-size:12px;color:var(--ink-3)">이번 달 카드 기록이 없어요</div>') +
+  '</div>';
+}
+function renderCardCheck(){
+  var b = el("cardCheckBox");
+  if(b) b.innerHTML = buildCardCheck();
+}
+
 function renderMoney(){
   var box = el("moneyBody");
   if(!box) return;
@@ -1920,25 +1947,7 @@ function renderMoney(){
 
   var tips = [];
 
-  var cm0 = curMonth();
-  var monthAll = expensesOf(monthEntries(cm0));
-  var cardMap = {};
-  monthAll.forEach(function(e){ var k = e.card || (e.method === "현금" ? "현금" : "카드 미기재"); cardMap[k] = (cardMap[k] || 0) + e.amount; });
-  var cardKeys = Object.keys(cardMap).sort(function(a,b){ return cardMap[b] - cardMap[a]; });
-  var dayNames = ["일","월","화","수","목","금","토"];
-  var nowD = new Date();
-  var emptyDays = [];
-  for(var dd = 1; dd <= nowD.getDate(); dd++){
-    var ds0 = cm0 + "-" + pad(dd);
-    if(!monthAll.some(function(e){ return e.date === ds0; })) emptyDays.push(dd);
-  }
-  var cardHtml = '<div class="sec"><h2>💳 카드별 점검</h2><div class="card">' +
-    '<div style="font-size:11px;color:var(--ink-3);margin-bottom:6px">' + (parseInt(cm0.slice(5,7),10)) + '월 · 기록이 없는 날 ' + emptyDays.length + '일' + (emptyDays.length ? ' (' + emptyDays.slice(0,10).join(', ') + (emptyDays.length > 10 ? '…' : '') + '일)' : '') + '</div>' +
-    (cardKeys.length ? cardKeys.map(function(k){
-      return '<div data-card="' + esc(k) + '" style="display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--line-2);cursor:pointer"><span style="flex:1;min-width:0;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(k) + '</span><span style="font-family:JBM,monospace;font-size:12px;white-space:nowrap">' + won(cardMap[k]) + '</span><span style="color:var(--ink-3)">›</span></div>';
-    }).join("") : '<div style="font-size:12px;color:var(--ink-3)">이번 달 카드 기록이 없어요</div>') +
-    '<div style="font-size:10.5px;color:var(--ink-3);margin-top:8px;line-height:1.6">카드를 누르면 이번 달 내역이 열려요. 비어 있는 날은 카드사 앱 내역과 맞춰 보세요.</div>' +
-  '</div></div>';
+  var cardHtml = buildCardCheck();
 
   if(exp > 0){
     var gs = Math.round(byG.fixed / exp * 100);
@@ -2273,6 +2282,7 @@ function switchTab(tab){
   window.scrollTo({top:0, behavior:"smooth"});
   if(tab === "stats") renderStats();
   if(tab === "money") renderMoney();
+  if(tab === "add") renderCardCheck();
   if(tab === "home") renderHome();
 }
 
