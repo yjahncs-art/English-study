@@ -495,7 +495,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206144045">
+<meta name="mg-build" content="20261206144259">
 </head>
 <body>
 
@@ -1024,7 +1024,7 @@ function loadCards(){
     }
   }catch(e){}
   var seen = {}, list = [];
-  ENTRIES.forEach(function(e){ if(e.card && !seen[e.card]){ seen[e.card] = 1; list.push(e.card); } });
+  (ENTRIES || []).forEach(function(e){ if(e.card && !seen[e.card]){ seen[e.card] = 1; list.push(e.card); } });
   CARDS = list;
 }
 function saveCards(){
@@ -1035,7 +1035,6 @@ function addCardIfNew(name){
   if(!v) return;
   if(CARDS.indexOf(v) === -1){ CARDS.push(v); saveCards(); }
 }
-loadCards();
 
 var KW = [
   ["rio",      ["동물병원","펫","애견","강아지","사료","반려","고양이","캣"]],
@@ -3993,12 +3992,15 @@ function bind(){
   el("catModal").addEventListener("click", function(e){
     if(e.target === this) el("catModal").hidden = true;
   });
+  var cm = el("cardModal");
+  if(cm) cm.addEventListener("click", function(e){ if(e.target === this) cm.hidden = true; });
   document.addEventListener("click", function(e){
     var cl = e.target.closest("[data-close]");
     if(cl){
       var which = cl.getAttribute("data-close");
       if(which === "export") closeExport();
       if(which === "cat") el("catModal").hidden = true;
+      if(which === "card") el("cardModal").hidden = true;
       if(which === "period") el("periodModal").hidden = true;
       if(which === "del") el("delModal").hidden = true;
       if(which === "catlist") el("catListModal").hidden = true;
