@@ -479,6 +479,35 @@ input[type="date"].fin,input[type="time"].fin{-webkit-appearance:none;appearance
 }
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* ── 사용처로 찾기 ── */
+.fd-open{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);text-align:left}
+.fd-open:active{transform:scale(.99)}
+.fd-open .fd-oi{font-size:14px;flex:0 0 auto}
+.fd-open .fd-ot{font-size:13px;font-weight:800;flex:0 0 auto}
+.fd-open .fd-os{flex:1;min-width:0;font-size:11px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fd-open .fd-oc{font-size:14px;color:var(--ink-3);flex:0 0 auto}
+.fd-search{display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:15px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:10px}
+.fd-search .fd-si{font-size:14px;flex:0 0 auto}
+.fd-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:14px;-webkit-appearance:none;appearance:none}
+.fd-search input::-webkit-search-cancel-button{display:none}
+.fd-clear{width:26px;height:26px;border-radius:50%;background:var(--paper-2);color:var(--ink-3);font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.fd-note{font-size:10.5px;color:var(--ink-3);margin:2px 2px 8px;line-height:1.6}
+.fd-empty{padding:34px 16px;text-align:center;color:var(--ink-3);font-size:12.5px;line-height:1.75;background:var(--paper);border:1px dashed var(--line-2);border-radius:20px}
+.fd-kicker{font-size:10.5px;font-weight:800;color:var(--ink-3);margin-bottom:2px}
+.fd-title{font-family:Jua,sans-serif;font-size:20px;font-weight:400;margin-bottom:2px;word-break:break-all}
+.fd-row{display:flex;align-items:center;gap:9px;width:100%;padding:11px 0;border-top:1px solid var(--line);text-align:left}
+.fd-row:first-child{border-top:0}
+.fd-row:active{background:var(--paper-2)}
+.fd-date{flex:0 0 46px;font-size:9.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fd-cnt{flex:0 0 46px;font-size:10.5px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.fd-ic{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto}
+.fd-text{flex:1;min-width:0}
+.fd-main{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-sub{display:block;font-size:10.5px;color:var(--ink-3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd-amt{font-family:JBM,monospace;font-size:12.5px;font-weight:700;white-space:nowrap;flex:0 0 auto;letter-spacing:-.02em}
+.fd-amt.inc{color:var(--mint)}
+.fd-chev{color:var(--ink-3);font-size:12px;flex:0 0 auto;margin-left:-2px}
+
 @media (min-width:560px){
   .app{padding-left:20px;padding-right:20px}
 }
@@ -499,7 +528,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261207210723">
+<meta name="mg-build" content="20261208071156">
 </head>
 <body>
 
@@ -556,6 +585,12 @@ body.locked .app{display:none}
 
   <!-- ═══ 내역 ═══ -->
   <section id="view-home">
+    <button class="fd-open" type="button" id="findOpen">
+      <span class="fd-oi">🔎</span>
+      <span class="fd-ot">사용처로 찾기</span>
+      <span class="fd-os">스타벅스·이마트처럼 이름으로 모아 보기</span>
+      <span class="fd-oc">›</span>
+    </button>
     <div class="taxnote" id="taxNote" hidden>
       <span class="tnemoji">🧾</span>
       <div class="tnbody"><div class="tnt" id="tnTitle"></div><div class="tnx" id="tnSub"></div></div>
@@ -606,7 +641,7 @@ body.locked .app{display:none}
           <label class="flabel" for="fAmount">금액</label>
           <input class="fin famt" id="fAmount" type="number" inputmode="numeric" placeholder="0" required>
 
-          <label class="flabel" for="fMerchant" id="fMerchantLabel">가맹점</label>
+          <label class="flabel" for="fMerchant" id="fMerchantLabel">사용처</label>
           <input class="fin" id="fMerchant" type="text" placeholder="">
 
           <div style="display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px"><label class="flabel" style="margin:0">카테고리</label><button type="button" id="editCatsBtn" style="border:0;background:transparent;color:var(--accent);font:inherit;font-size:12px;font-weight:700;padding:2px 6px;cursor:pointer">⚙️ 편집</button></div>
@@ -673,7 +708,7 @@ body.locked .app{display:none}
       <div class="card">
         <label class="flabel" for="smsText">카드 승인 문자를 그대로 붙여넣으세요</label>
         <textarea class="smsbox" id="smsText" placeholder="여기에 문자를 붙여넣으세요"></textarea>
-        <p class="hint">여러 건을 한꺼번에 붙여넣어도 금액·날짜·가맹점을 찾아 카테고리까지 붙여 드려요.</p>
+        <p class="hint">여러 건을 한꺼번에 붙여넣어도 금액·날짜·사용처를 찾아 카테고리까지 붙여 드려요.</p>
         <div class="savebar">
           <button class="big" type="button" id="parseBtn">📎 내역 읽어오기</button>
         </div>
@@ -687,7 +722,7 @@ body.locked .app{display:none}
       <div class="card">
         <label class="filebtn" for="fileInput">📂 엑셀(.xlsx) · CSV 파일 고르기</label>
         <input type="file" id="fileInput" accept=".xlsx,.csv,text/csv" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-        <p class="hint">가계부에서 내보낸 엑셀이나 다른 가계부 앱의 엑셀·CSV를 올리면 날짜·금액·가맹점·카테고리를 읽어 한 번에 담아 드려요. 첫 줄의 제목(날짜, 금액, 가맹점, 카테고리 등)을 보고 열을 맞춰요.</p>
+        <p class="hint">가계부에서 내보낸 엑셀이나 다른 가계부 앱의 엑셀·CSV를 올리면 날짜·금액·사용처·카테고리를 읽어 한 번에 담아 드려요. 첫 줄의 제목(날짜, 금액, 사용처, 카테고리 등)을 보고 열을 맞춰요.</p>
         <a class="filebtn cam" href="prompt:몽글 가계부에 과거 내역 캡처를 보냈어. 읽어서 일괄 입력해줘">📷 캡처 화면은 채팅으로 보내 주세요</a>
         <div class="pv" id="impPreview"></div>
         <div class="savebar" id="impSaveBar" hidden>
@@ -869,6 +904,25 @@ body.locked .app{display:none}
     <span class="cpname" id="statName">상세</span>
   </div>
   <div id="statBody"></div>
+</div>
+
+<!-- 사용처로 내역 찾기 -->
+<div class="catpage" id="findPage">
+  <div class="cphead">
+    <button class="cpback" type="button" id="findBack">‹</button>
+    <span class="cpname">🔎 사용처로 찾기</span>
+  </div>
+  <div class="fd-search">
+    <span class="fd-si">🔎</span>
+    <input id="findQ" type="search" placeholder="사용처 이름으로 찾기 (예: 스타벅스)" autocomplete="off" enterkeyhint="search">
+    <button class="fd-clear" type="button" id="findQClear" hidden aria-label="지우기">✕</button>
+  </div>
+  <div class="kindseg" id="findScope">
+    <button type="button" data-fscope="month">이번 달</button>
+    <button type="button" data-fscope="year">올해</button>
+    <button type="button" data-fscope="all" class="on">전체 기간</button>
+  </div>
+  <div id="findBody"></div>
 </div>
 
 <!-- 카테고리 전체 목록 -->
@@ -1785,6 +1839,156 @@ function closeCatPage(){
   if(p) p.classList.remove("show");
 }
 
+/* ════════════════ 사용처로 찾기 ════════════════ */
+var FIND = {scope:"all", q:"", merchant:""};
+
+function fdTight(s){ return String(s || "").toLowerCase().replace(/\s+/g, ""); }
+function fdRange(){
+  if(FIND.scope === "all") return null;
+  if(FIND.scope === "year"){
+    var y = String(ui.month).slice(0,4);
+    return [y + "-01-01", y + "-12-31"];
+  }
+  return [ui.month + "-01", ui.month + "-" + pad(daysInMonth(ui.month))];
+}
+function fdIn(e, rg){ return !rg || (e.date >= rg[0] && e.date <= rg[1]); }
+function fdSort(list){
+  return list.slice().sort(function(a,b){
+    var A = a.date + " " + (a.time || "00:00"), B = b.date + " " + (b.time || "00:00");
+    return A < B ? 1 : (A > B ? -1 : 0);
+  });
+}
+function fdMerchants(list){
+  var map = {};
+  list.forEach(function(e){
+    var nm = String(e.merchant || "").trim();
+    if(!nm) return;
+    var o = map[nm] || (map[nm] = {name:nm, n:0, exp:0, inc:0, last:"", cats:{}});
+    o.n++;
+    if(isIncome(e)) o.inc += Math.abs(e.amount || 0);
+    else o.exp += Math.abs(e.amount || 0);
+    if(!o.last || e.date > o.last) o.last = e.date;
+    var ck = e.category || "etc";
+    o.cats[ck] = (o.cats[ck] || 0) + Math.abs(e.amount || 0);
+  });
+  return Object.keys(map).map(function(k){
+    var o = map[k], best = "etc", bv = -1;
+    Object.keys(o.cats).forEach(function(ck){ if(o.cats[ck] > bv){ bv = o.cats[ck]; best = ck; } });
+    o.cat = best;
+    o.amt = o.exp > 0 ? o.exp : o.inc;
+    o.income = (o.exp === 0 && o.inc > 0);
+    return o;
+  }).sort(function(a,b){ return b.amt - a.amt; });
+}
+function fdRowHTML(e){
+  var c = catOf(e.category), inc = isIncome(e);
+  return '<button type="button" class="fd-row" data-fid="' + esc(e.id) + '">' +
+    '<span class="fd-date">' + esc(String(e.date).slice(2).replace(/-/g, ".")) + '</span>' +
+    '<span class="fd-ic" style="background:' + c.c + '22">' + c.e + '</span>' +
+    '<span class="fd-text"><span class="fd-main">' + esc(e.merchant) + (e.rid ? '<span class="recmark">🔁</span>' : '') + '</span>' +
+    '<span class="fd-sub">' + esc(c.n) + (e.time ? ' · ' + esc(e.time) : '') + (e.card ? ' · ' + esc(e.card) : '') + (e.memo ? ' · ' + esc(e.memo) : '') + '</span></span>' +
+    '<span class="fd-amt' + (inc ? ' inc' : '') + '">' + (inc ? '+' : '') + won(e.amount) + '</span>' +
+  '</button>';
+}
+function fdMerchantRows(ms){
+  return ms.map(function(m){
+    var c = catOf(m.cat);
+    return '<button type="button" class="fd-row" data-fmerchant="' + esc(m.name) + '">' +
+      '<span class="fd-cnt">' + m.n + '회</span>' +
+      '<span class="fd-ic" style="background:' + c.c + '22">' + c.e + '</span>' +
+      '<span class="fd-text"><span class="fd-main">' + esc(m.name) + '</span>' +
+      '<span class="fd-sub">최근 ' + esc(String(m.last).slice(2).replace(/-/g, ".")) + '</span></span>' +
+      '<span class="fd-amt' + (m.income ? ' inc' : '') + '">' + (m.income ? '+' : '') + won(m.amt) + '</span>' +
+      '<span class="fd-chev">›</span>' +
+    '</button>';
+  }).join("");
+}
+function fdCard(html, pad){
+  return '<div class="cpcard" style="padding:' + (pad || "14px 16px") + '">' + html + '</div>';
+}
+function fdListHTML(){
+  var rg = fdRange();
+  var ms = fdMerchants(ENTRIES.filter(function(e){ return fdIn(e, rg); }));
+  if(!ms.length){
+    return '<div class="fd-empty">이 기간에는 사용처 기록이 없어요.<br>「전체 기간」으로 바꾸면 모든 사용처를 볼 수 있어요.</div>';
+  }
+  var cap = 150;
+  return '<div class="fd-note">사용처 ' + ms.length + '곳 · 금액이 큰 순서' + (ms.length > cap ? ' · 위 ' + cap + '곳' : '') + '</div>' +
+    fdCard(fdMerchantRows(ms.slice(0, cap)), "2px 16px 4px");
+}
+function fdSearchHTML(q){
+  var tq = fdTight(q);
+  var hits = fdSort(ENTRIES.filter(function(e){ return fdTight(e.merchant).indexOf(tq) >= 0; }));
+  if(!hits.length){
+    return '<div class="fd-empty">‘' + esc(q) + '’가 들어간 사용처가 없어요.<br>이름을 조금 줄여서 찾아보세요.</div>';
+  }
+  var ms = fdMerchants(hits);
+  var exp = sum(expensesOf(hits)), inc = sum(incomesOf(hits));
+  var big, sub;
+  if(exp > 0 && inc > 0){ big = "지출 " + won(exp) + "원"; sub = "수입 +" + won(inc) + "원 · "; }
+  else if(inc > 0){ big = "+" + won(inc) + "원"; sub = "수입 · "; }
+  else { big = won(exp) + "원"; sub = ""; }
+  var html = fdCard(
+    '<div class="fd-kicker">‘' + esc(q) + '’ 검색 · 기간 상관없이 전체 기록</div>' +
+    '<div class="cpbig">' + big + '</div>' +
+    '<div class="cpsub">' + sub + hits.length + '건 · 사용처 ' + ms.length + '곳</div>'
+  );
+  if(ms.length > 1){
+    html += '<div class="fd-note">사용처를 누르면 그곳 기록만 모아 볼 수 있어요</div>' +
+      fdCard(fdMerchantRows(ms.slice(0, 30)), "2px 16px 4px");
+  }
+  var cap = 300;
+  html += '<div class="fd-note">내역 ' + hits.length + '건' + (hits.length > cap ? ' · 최근 ' + cap + '건' : '') + '</div>' +
+    fdCard(hits.slice(0, cap).map(fdRowHTML).join(""), "2px 16px 4px");
+  return html;
+}
+function fdDetailHTML(name){
+  var hits = fdSort(ENTRIES.filter(function(e){ return String(e.merchant || "").trim() === name; }));
+  if(!hits.length) return '<div class="fd-empty">기록이 없어요.</div>';
+  var expList = expensesOf(hits), incList = incomesOf(hits);
+  var exp = sum(expList), inc = sum(incList);
+  var first = hits[hits.length-1].date, last = hits[0].date;
+  var big, sub;
+  if(exp > 0 && inc > 0){ big = "지출 " + won(exp) + "원"; sub = "수입 +" + won(inc) + "원 · "; }
+  else if(inc > 0){ big = "+" + won(inc) + "원"; sub = "수입 · "; }
+  else { big = won(exp) + "원"; sub = ""; }
+  var avg = expList.length ? Math.round(exp / expList.length) : 0;
+  var c = catOf(fdMerchants(hits)[0].cat);
+  var cap = 500;
+  return fdCard(
+      '<div class="fd-kicker">' + c.e + ' 사용처</div>' +
+      '<div class="fd-title">' + esc(name) + '</div>' +
+      '<div class="cpbig">' + big + '</div>' +
+      '<div class="cpsub">' + sub + hits.length + '건 · ' + esc(String(first).slice(2).replace(/-/g, ".")) + ' ~ ' + esc(String(last).slice(2).replace(/-/g, ".")) + (avg ? ' · 한 번 평균 ' + won(avg) + '원' : '') + '</div>'
+    ) +
+    '<div class="fd-note">모든 기록 ' + hits.length + '건' + (hits.length > cap ? ' · 최근 ' + cap + '건' : '') + '</div>' +
+    fdCard(hits.slice(0, cap).map(fdRowHTML).join(""), "2px 16px 4px");
+}
+function renderFind(){
+  var qi = el("findQ");
+  if(!qi) return;
+  if(document.activeElement !== qi) qi.value = FIND.q;
+  var hasQ = !!String(FIND.q || "").trim();
+  el("findQClear").hidden = !FIND.q;
+  var sc = document.querySelectorAll("#findScope button");
+  for(var i=0;i<sc.length;i++){
+    var k = sc[i].getAttribute("data-fscope");
+    sc[i].classList.toggle("on", k === FIND.scope);
+    if(k === "month") sc[i].textContent = (ui.month === curMonth()) ? "이번 달" : monthShort(ui.month);
+    if(k === "year") sc[i].textContent = String(ui.month).slice(0,4) + "년";
+    if(k === "all") sc[i].textContent = "전체 기간";
+  }
+  el("findScope").hidden = !!(hasQ || FIND.merchant);
+  el("findBody").innerHTML = FIND.merchant ? fdDetailHTML(FIND.merchant)
+    : (hasQ ? fdSearchHTML(FIND.q.trim()) : fdListHTML());
+}
+function openFind(){
+  renderFind();
+  el("findPage").classList.add("show");
+  el("findPage").scrollTop = 0;
+}
+function closeFind(){ el("findPage").classList.remove("show"); }
+
 function openGroupList(group){
   var list = expensesOf(rangeEntries()).filter(function(e){ return groupOf(e.category) === group; });
   list = list.slice().sort(function(a,b){ return b.amount - a.amount; });
@@ -2455,7 +2659,7 @@ function renderKind(){
     bs[i].classList.toggle("on", bs[i].getAttribute("data-kind") === curKind);
   }
   var ml = el("fMerchantLabel");
-  if(ml) ml.textContent = (curKind === "income") ? "수입처" : "가맹점";
+  if(ml) ml.textContent = (curKind === "income") ? "수입처" : "사용처";
   var mi = el("fMerchant");
   if(mi) mi.placeholder = "";
   var pc = el("payChips");
@@ -2634,7 +2838,7 @@ function parseBlock(lines){
     if(tm) merchant = tm[1].trim();
   }
   merchant = merchant.replace(/\s*[\d,]{2,}\s*원.*$/, "").trim();
-  if(!merchant) merchant = "알 수 없는 가맹점";
+  if(!merchant) merchant = "알 수 없는 사용처";
 
   merchant = merchant.replace(/\s*(승인|취소)\s*$/, "").trim();
 
@@ -3357,7 +3561,7 @@ function sheetXml(rows, widths){
 function buildXlsx(list, sheetName){
   var enc = new TextEncoder();
 
-  var rows1 = [["날짜","시간","구분","가맹점","카테고리","금액(원)","카드","결제","메모"]];
+  var rows1 = [["날짜","시간","구분","사용처","카테고리","금액(원)","카드","결제","메모"]];
   var sorted = list.slice().sort(function(a,b){
     var A = a.date + " " + (a.time||"00:00"), B = b.date + " " + (b.time||"00:00");
     return A < B ? -1 : (A > B ? 1 : 0);
@@ -3558,6 +3762,35 @@ function bind(){
   /* 월 이동 · 오늘 · 달력 */
   el("prevMonth").addEventListener("click", function(){ goMonth(-1); });
   el("nextMonth").addEventListener("click", function(){ goMonth(1); });
+
+  /* 사용처로 찾기 */
+  var fo = el("findOpen");
+  if(fo) fo.addEventListener("click", openFind);
+  var fb = el("findBack");
+  if(fb) fb.addEventListener("click", function(){
+    if(FIND.merchant){ FIND.merchant = ""; renderFind(); return; }
+    closeFind();
+  });
+  var fq = el("findQ");
+  if(fq) fq.addEventListener("input", function(){
+    FIND.q = fq.value;
+    if(FIND.merchant) FIND.merchant = "";
+    renderFind();
+  });
+  var fqc = el("findQClear");
+  if(fqc) fqc.addEventListener("click", function(){
+    FIND.q = ""; FIND.merchant = "";
+    renderFind();
+    try{ fq.focus(); }catch(e){}
+  });
+  var fsc = document.querySelectorAll("#findScope button");
+  for(var fs=0;fs<fsc.length;fs++){
+    fsc[fs].addEventListener("click", function(){
+      FIND.scope = this.getAttribute("data-fscope");
+      FIND.merchant = "";
+      renderFind();
+    });
+  }
   document.addEventListener("input", function(e){
     var inm = e.target.closest("[data-iname]");
     if(inm && ui.sms){ var ix = parseInt(inm.getAttribute("data-iname"),10); if(ui.sms[ix]) ui.sms[ix].d.merchant = inm.value; }
@@ -4031,6 +4264,20 @@ function bind(){
       ana.to = tym + "-" + pad(daysInMonth(tym));
       ana.chart = "auto";
       openCatPage("tax");
+      return;
+    }
+    var fdm = e.target.closest("#findBody [data-fmerchant]");
+    if(fdm){
+      FIND.merchant = fdm.getAttribute("data-fmerchant");
+      FIND.q = FIND.merchant;
+      renderFind();
+      el("findPage").scrollTop = 0;
+      return;
+    }
+    var fdr = e.target.closest("#findBody [data-fid]");
+    if(fdr){
+      closeFind();
+      openEdit(fdr.getAttribute("data-fid"));
       return;
     }
     var lr = e.target.closest("#listBody [data-id]");
