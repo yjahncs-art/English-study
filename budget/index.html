@@ -30,7 +30,7 @@
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden}
 body{
   background:var(--bg);color:var(--ink);
   font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -43,7 +43,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none !important}
 
-.app{max-width:540px;margin:0 auto;padding:14px 16px calc(104px + env(safe-area-inset-bottom))}
+.app{width:100%;max-width:540px;margin:0 auto;padding:14px 16px calc(104px + env(safe-area-inset-bottom));overflow-x:hidden}
 
 /* ── header ── */
 .top{display:flex;align-items:center;gap:10px;padding:6px 2px 14px}
@@ -205,6 +205,9 @@ input,select,textarea{font:inherit;color:inherit}
 .repeatrow .rt{font-size:13px;font-weight:800}
 .repeatrow .rhint{font-size:10.5px;color:var(--ink-3);margin-left:auto}
 .paychips{display:flex;gap:6px;margin-bottom:12px}
+#cardChips{overflow-x:auto;max-width:100%;min-width:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#cardChips::-webkit-scrollbar{display:none}
+#cardChips .pchip{flex:0 0 auto;padding:9px 12px}
 .pchip{flex:1;padding:11px 4px;border-radius:12px;border:1px solid var(--line);background:var(--paper-2);font-size:12px;font-weight:800;color:var(--ink-2);white-space:nowrap}
 .pchip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .pchip:active{transform:scale(.98)}
@@ -325,7 +328,7 @@ input,select,textarea{font:inherit;color:inherit}
 /* ── views / section titles ── */
 .sec{margin-top:22px}
 .sec h2{font-family:Jua,sans-serif;font-size:16px;font-weight:400;display:flex;align-items:center;gap:6px;margin-bottom:9px;padding-left:2px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow);min-width:0;max-width:100%}
 
 /* ── segmented ── */
 .seg{display:flex;gap:4px;background:var(--paper-2);border-radius:14px;padding:4px;margin:2px 0 16px;border:1px solid var(--line)}
@@ -336,10 +339,11 @@ input,select,textarea{font:inherit;color:inherit}
 .flabel{display:block;font-size:11.5px;font-weight:700;color:var(--ink-3);margin:14px 2px 6px}
 .flabel:first-child{margin-top:0}
 .fin{
-  width:100%;padding:12px 13px;border-radius:14px;
+  width:100%;min-width:0;max-width:100%;padding:12px 13px;border-radius:14px;
   background:var(--paper-2);border:1px solid var(--line);
   font-size:15px;outline:none;
 }
+input[type="date"].fin,input[type="time"].fin{-webkit-appearance:none;appearance:none;display:block}
 .fin:focus{border-color:var(--coral);background:var(--paper)}
 .frow{display:flex;gap:8px}
 .frow>*{flex:1;min-width:0}
@@ -495,7 +499,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261206144259">
+<meta name="mg-build" content="20261207210723">
 </head>
 <body>
 
