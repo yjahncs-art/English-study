@@ -174,7 +174,7 @@ input,select,textarea{font:inherit;color:inherit}
 .lgmore{cursor:pointer;font-size:11px;color:var(--ink-3);padding:6px 0 0}
 .lgmore:active{opacity:.6}
 
-.catpage{position:fixed;inset:0;z-index:130;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px calc(30px + env(safe-area-inset-bottom));display:none;max-width:540px;margin:0 auto}
+.catpage{position:fixed;inset:0;z-index:130;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 16px calc(30px + env(safe-area-inset-bottom));display:none;max-width:540px;margin:0 auto}
 .catpage.show{display:block}
 .cphead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 0 10px;background:var(--bg)}
 .cpback{width:38px;height:38px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:20px;line-height:1;color:var(--ink)}
@@ -488,10 +488,11 @@ input[type="date"].fin,input[type="time"].fin{-webkit-appearance:none;appearance
 .fd-open .fd-oc{font-size:14px;color:var(--ink-3);flex:0 0 auto}
 .fd-search{display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:15px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:10px}
 .fd-search .fd-si{font-size:14px;flex:0 0 auto}
-.fd-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:14px;-webkit-appearance:none;appearance:none}
+.fd-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:16px;-webkit-appearance:none;appearance:none}
 .fd-search input::-webkit-search-cancel-button{display:none}
 .fd-clear{width:26px;height:26px;border-radius:50%;background:var(--paper-2);color:var(--ink-3);font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .fd-note{font-size:10.5px;color:var(--ink-3);margin:2px 2px 8px;line-height:1.6}
+.fd-scopenote{display:flex;align-items:center;justify-content:center;height:47px;margin:0 0 14px;border-radius:13px;background:var(--paper-2);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--ink-3)}
 .fd-empty{padding:34px 16px;text-align:center;color:var(--ink-3);font-size:12.5px;line-height:1.75;background:var(--paper);border:1px dashed var(--line-2);border-radius:20px}
 .fd-kicker{font-size:10.5px;font-weight:800;color:var(--ink-3);margin-bottom:2px}
 .fd-title{font-family:Jua,sans-serif;font-size:20px;font-weight:400;margin-bottom:2px;word-break:break-all}
@@ -512,6 +513,10 @@ input[type="date"].fin,input[type="time"].fin{-webkit-appearance:none;appearance
   .app{padding-left:20px;padding-right:20px}
 }
 
+/* ── 입력할 때 화면이 확대·흔들리지 않도록 ── */
+html,body{touch-action:manipulation}
+input,select,textarea{font-size:16px !important}
+
 /* ── 암호 잠금 ── */
 .lockwrap{display:none;position:fixed;inset:0;z-index:200;background:var(--bg);align-items:center;justify-content:center;padding:24px}
 body.locked .lockwrap{display:flex}
@@ -528,7 +533,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261208071530">
+<meta name="mg-build" content="20261208072232">
 </head>
 <body>
 
@@ -915,13 +920,14 @@ body.locked .app{display:none}
   <div class="fd-search">
     <span class="fd-si">🔎</span>
     <input id="findQ" type="search" placeholder="사용처 이름으로 찾기 (예: 스타벅스)" autocomplete="off" enterkeyhint="search">
-    <button class="fd-clear" type="button" id="findQClear" hidden aria-label="지우기">✕</button>
+    <button class="fd-clear" type="button" id="findQClear" style="visibility:hidden" aria-label="지우기">✕</button>
   </div>
   <div class="kindseg" id="findScope">
     <button type="button" data-fscope="month">이번 달</button>
     <button type="button" data-fscope="year">올해</button>
     <button type="button" data-fscope="all" class="on">전체 기간</button>
   </div>
+  <div class="fd-scopenote" id="findScopeNote" hidden>🔎 기간과 상관없이 전체 기록에서 찾아요</div>
   <div id="findBody"></div>
 </div>
 
@@ -1969,7 +1975,7 @@ function renderFind(){
   if(!qi) return;
   if(document.activeElement !== qi) qi.value = FIND.q;
   var hasQ = !!String(FIND.q || "").trim();
-  el("findQClear").hidden = !FIND.q;
+  el("findQClear").style.visibility = FIND.q ? "visible" : "hidden";
   var sc = document.querySelectorAll("#findScope button");
   for(var i=0;i<sc.length;i++){
     var k = sc[i].getAttribute("data-fscope");
@@ -1979,6 +1985,7 @@ function renderFind(){
     if(k === "all") sc[i].textContent = "전체 기간";
   }
   el("findScope").hidden = !!(hasQ || FIND.merchant);
+  el("findScopeNote").hidden = !(hasQ || FIND.merchant);
   el("findBody").innerHTML = FIND.merchant ? fdDetailHTML(FIND.merchant)
     : (hasQ ? fdSearchHTML(FIND.q.trim()) : fdListHTML());
 }
@@ -3772,15 +3779,18 @@ function bind(){
     closeFind();
   });
   var fq = el("findQ");
+  var fdInputTimer = null;
   if(fq) fq.addEventListener("input", function(){
     FIND.q = fq.value;
     if(FIND.merchant) FIND.merchant = "";
-    renderFind();
+    if(fdInputTimer) clearTimeout(fdInputTimer);
+    fdInputTimer = setTimeout(renderFind, 120);
   });
   var fqc = el("findQClear");
   if(fqc) fqc.addEventListener("click", function(){
     FIND.q = ""; FIND.merchant = "";
     renderFind();
+    el("findPage").scrollTop = 0;
     try{ fq.focus(); }catch(e){}
   });
   var fsc = document.querySelectorAll("#findScope button");
@@ -3789,6 +3799,7 @@ function bind(){
       FIND.scope = this.getAttribute("data-fscope");
       FIND.merchant = "";
       renderFind();
+      el("findPage").scrollTop = 0;
     });
   }
   document.addEventListener("input", function(e){
