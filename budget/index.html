@@ -492,7 +492,7 @@ input[type="date"].fin,input[type="time"].fin{-webkit-appearance:none;appearance
 .fd-search input::-webkit-search-cancel-button{display:none}
 .fd-clear{width:26px;height:26px;border-radius:50%;background:var(--paper-2);color:var(--ink-3);font-size:11px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .fd-note{font-size:10.5px;color:var(--ink-3);margin:2px 2px 8px;line-height:1.6}
-.fd-scopenote{display:flex;align-items:center;justify-content:center;height:47px;margin:0 0 14px;border-radius:13px;background:var(--paper-2);border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.fd-scopenote{flex:1;text-align:center;padding:8px;font-size:11.5px;font-weight:700;color:var(--ink-3);line-height:19.5px}
 .fd-empty{padding:34px 16px;text-align:center;color:var(--ink-3);font-size:12.5px;line-height:1.75;background:var(--paper);border:1px dashed var(--line-2);border-radius:20px}
 .fd-kicker{font-size:10.5px;font-weight:800;color:var(--ink-3);margin-bottom:2px}
 .fd-title{font-family:Jua,sans-serif;font-size:20px;font-weight:400;margin-bottom:2px;word-break:break-all}
@@ -533,7 +533,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261208072232">
+<meta name="mg-build" content="20261208072422">
 </head>
 <body>
 
@@ -926,8 +926,8 @@ body.locked .app{display:none}
     <button type="button" data-fscope="month">이번 달</button>
     <button type="button" data-fscope="year">올해</button>
     <button type="button" data-fscope="all" class="on">전체 기간</button>
+    <span class="fd-scopenote" id="findScopeNote" hidden>🔎 기간과 상관없이 전체 기록에서 찾아요</span>
   </div>
-  <div class="fd-scopenote" id="findScopeNote" hidden>🔎 기간과 상관없이 전체 기록에서 찾아요</div>
   <div id="findBody"></div>
 </div>
 
@@ -1916,6 +1916,7 @@ function fdListHTML(){
   var rg = fdRange();
   var ms = fdMerchants(ENTRIES.filter(function(e){ return fdIn(e, rg); }));
   if(!ms.length){
+    if(FIND.scope === "all") return '<div class="fd-empty">아직 기록이 없어요.<br>내역을 넣으면 사용처별로 모아 볼 수 있어요.</div>';
     return '<div class="fd-empty">이 기간에는 사용처 기록이 없어요.<br>「전체 기간」으로 바꾸면 모든 사용처를 볼 수 있어요.</div>';
   }
   var cap = 150;
@@ -1976,16 +1977,17 @@ function renderFind(){
   if(document.activeElement !== qi) qi.value = FIND.q;
   var hasQ = !!String(FIND.q || "").trim();
   el("findQClear").style.visibility = FIND.q ? "visible" : "hidden";
+  var searching = !!(hasQ || FIND.merchant);
   var sc = document.querySelectorAll("#findScope button");
   for(var i=0;i<sc.length;i++){
     var k = sc[i].getAttribute("data-fscope");
+    sc[i].hidden = searching;
     sc[i].classList.toggle("on", k === FIND.scope);
     if(k === "month") sc[i].textContent = (ui.month === curMonth()) ? "이번 달" : monthShort(ui.month);
     if(k === "year") sc[i].textContent = String(ui.month).slice(0,4) + "년";
     if(k === "all") sc[i].textContent = "전체 기간";
   }
-  el("findScope").hidden = !!(hasQ || FIND.merchant);
-  el("findScopeNote").hidden = !(hasQ || FIND.merchant);
+  el("findScopeNote").hidden = !searching;
   el("findBody").innerHTML = FIND.merchant ? fdDetailHTML(FIND.merchant)
     : (hasQ ? fdSearchHTML(FIND.q.trim()) : fdListHTML());
 }
