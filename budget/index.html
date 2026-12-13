@@ -148,7 +148,7 @@ input,select,textarea{font:inherit;color:inherit}
 .gpct{font-size:10.5px;color:var(--ink-3);width:28px;text-align:right;flex:0 0 auto;white-space:nowrap}
 .ghostwide{width:100%;margin-top:14px;padding:11px;border-radius:13px;border:1px dashed var(--line-2);font-size:12.5px;font-weight:800;color:var(--ink-2);text-align:center}
 
-.modal{position:fixed;inset:0;z-index:80;background:rgba(30,24,18,.45);display:flex;align-items:flex-end;justify-content:center}
+.modal{position:fixed;inset:0;z-index:140;background:rgba(30,24,18,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet{width:100%;max-width:540px;background:var(--paper);border-radius:24px 24px 0 0;padding:18px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.25);max-height:88vh;display:flex;flex-direction:column}
 .sheet.tall{max-height:84vh}
 .sheet.tall .catset{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
@@ -533,7 +533,7 @@ body.locked .app{display:none}
 .locktools button{font-size:12px;color:var(--ink-2);text-decoration:underline}
 
 </style>
-<meta name="mg-build" content="20261208072422">
+<meta name="mg-build" content="20261213192731">
 </head>
 <body>
 
@@ -1726,7 +1726,7 @@ function renderStats(){
   renderInsights(list, total, income);
 }
 
-function catData(key){
+function catData(key, focusMonth){
   var c = catOf(key);
   var endM = monthOf(ana.to);
   var months = [];
@@ -1740,18 +1740,29 @@ function catData(key){
   var pto = parseDate(ana.from);
   pto.setDate(pto.getDate() - 1);
   var prevTo = isoDate(pto);
+  var prevFocusM = focusMonth ? addMonths(focusMonth, -1) : null;
 
   var cur = 0, prev = 0;
   var items = [];
   ENTRIES.forEach(function(e){
     if(isIncome(e) || e.category !== key || e.amount <= 0) return;
-    var mi = months.indexOf(monthOf(e.date));
+    var em = monthOf(e.date);
+    var mi = months.indexOf(em);
     if(mi >= 0) sums[mi] += e.amount;
-    if(e.date >= ana.from && e.date <= ana.to){
-      cur += e.amount;
-      items.push(e);
-    }else if(e.date >= prevFrom && e.date <= prevTo){
-      prev += e.amount;
+    if(focusMonth){
+      if(em === focusMonth){
+        cur += e.amount;
+        items.push(e);
+      }else if(em === prevFocusM){
+        prev += e.amount;
+      }
+    }else{
+      if(e.date >= ana.from && e.date <= ana.to){
+        cur += e.amount;
+        items.push(e);
+      }else if(e.date >= prevFrom && e.date <= prevTo){
+        prev += e.amount;
+      }
     }
   });
   items.sort(function(a,b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
@@ -1788,10 +1799,12 @@ function openCatList(){
   el("catListModal").hidden = false;
 }
 
-function openCatPage(key){
+function openCatPage(key, focusMonth){
   if(!key) return;
+  var isNewOpen = (focusMonth === undefined);
   CP_CAT = key;
-  var d = catData(key);
+  CP_MONTH = focusMonth || null;
+  var d = catData(key, CP_MONTH);
   var c = d.c;
   var chg;
   if(d.prev > 0){
@@ -1807,16 +1820,16 @@ function openCatPage(key){
   var bars = d.months.map(function(m, i){
     var v = d.sums[i];
     var h = v ? Math.max(7, Math.round(v / d.max * 96)) : 3;
-    var inPeriod = (m >= monthOf(ana.from) && m <= monthOf(ana.to));
-    return '<div class="tcol" data-cat-month="' + m + '"><div class="tbar" style="height:' + h + 'px;background:' + (inPeriod ? c.c : 'var(--line)') + '"></div>' +
-      '<span class="tlabel">' + (parseInt(m.slice(5,7),10)) + '월</span></div>';
+    var active = CP_MONTH ? (m === CP_MONTH) : (m >= monthOf(ana.from) && m <= monthOf(ana.to));
+    return '<div class="tcol" data-cat-month="' + m + '" style="cursor:pointer"><div class="tbar" style="height:' + h + 'px;background:' + (active ? c.c : 'var(--line)') + '"></div>' +
+      '<span class="tlabel"' + (active ? ' style="color:var(--ink);font-weight:800"' : '') + '>' + (parseInt(m.slice(5,7),10)) + '월</span></div>';
   }).join("");
 
   var rows = d.items.slice(0, 60).map(function(e){
     return '<div class="cpline" data-id="' + esc(e.id) + '"><span class="cpd">' + esc(e.date.slice(5).replace("-", ".")) + '</span>' +
       '<span class="cpm">' + esc(e.merchant) + '</span>' +
       '<span class="cpa">' + won(e.amount) + '</span></div>';
-  }).join("") || '<div style="font-size:12px;color:var(--ink-3)">이 기간에는 기록이 없어요</div>';
+  }).join("") || '<div style="font-size:12px;color:var(--ink-3)">' + (CP_MONTH ? '이 달에는 기록이 없어요' : '이 기간에는 기록이 없어요') + '</div>';
 
   var mrows = d.merchants.map(function(m){
     return '<div class="cpline"><span class="cpm">' + esc(m.name) + '</span>' +
@@ -1824,20 +1837,27 @@ function openCatPage(key){
       '<span class="cpa">' + won(m.amt) + '</span></div>';
   }).join("");
 
+  var pLabel = CP_MONTH ? monthName(CP_MONTH) : periodText();
+  var prevLabel = CP_MONTH ? '전달 ' : '지난 같은 기간 ';
+
   el("cpName").textContent = c.e + " " + c.n;
   el("cpBody").innerHTML =
     '<div class="cpcard">' +
       '<div class="cpbig">' + won(d.cur) + '원 ' + chg + '</div>' +
-      '<div class="cpsub">' + esc(periodText()) + ' · ' + d.items.length + '건<br>지난 같은 기간 ' + won(d.prev) + '원 · 최근 12개월 월평균 ' + won(d.avg) + '원' +
+      '<div class="cpsub">' + esc(pLabel) + ' · ' + d.items.length + '건<br>' + prevLabel + won(d.prev) + '원 · 최근 12개월 월평균 ' + won(d.avg) + '원' +
       (d.sums[d.maxIdx] ? ' · 가장 많았던 달 ' + parseInt(d.months[d.maxIdx].slice(5,7),10) + '월' : '') + '</div>' +
     '</div>' +
     '<div class="cpcard"><div class="tbars">' + bars + '</div>' +
-      '<div class="tlegend"><span><i style="background:' + c.c + '"></i>분석 기간</span><span><i style="background:var(--line)"></i>그 밖</span></div></div>' +
+      '<div class="tlegend">' +
+        (CP_MONTH
+          ? '<span><i style="background:' + c.c + '"></i>' + parseInt(CP_MONTH.slice(5,7),10) + '월</span><span><i style="background:var(--line)"></i>그 밖</span><button type="button" id="cpResetMonth" style="margin-left:auto;border:0;background:transparent;color:var(--accent);font:inherit;font-size:11px;font-weight:700;padding:0;cursor:pointer">분석 기간으로</button>'
+          : '<span><i style="background:' + c.c + '"></i>분석 기간</span><span><i style="background:var(--line)"></i>그 밖</span><span style="margin-left:auto;color:var(--ink-3)">막대를 누르면 그 달 내역</span>') +
+      '</div></div>' +
     (mrows ? '<div class="cpcard"><div style="font-size:11px;font-weight:800;color:var(--ink-3);margin-bottom:4px">많이 쓴 곳</div>' + mrows + '</div>' : '') +
     '<div class="cpcard"><div style="font-size:11px;font-weight:800;color:var(--ink-3);margin-bottom:4px">내역' + (d.items.length > 60 ? ' · 최근 60건' : '') + '</div>' + rows + '</div>';
 
   el("catPage").classList.add("show");
-  el("catPage").scrollTop = 0;
+  if(isNewOpen) el("catPage").scrollTop = 0;
 }
 
 function closeCatPage(){
@@ -2097,7 +2117,7 @@ function statAnalysis(kind, list, total, prevTotal, days, all){
 }
 
 var STAT_BACK = "stats";
-var STAT_LIST = [], CHART_LIST = [], CP_CAT = null;
+var STAT_LIST = [], CHART_LIST = [], CP_CAT = null, CP_MONTH = null;
 
 function rangeTitle(f, t){
   if(f === t) return parseInt(f.slice(5,7),10) + "월 " + parseInt(f.slice(8,10),10) + "일";
@@ -4348,10 +4368,14 @@ function bind(){
       openFilterList(catOf(ck).n, STAT_LIST.filter(function(x){ return x.category === ck; }), periodText());
       return;
     }
+    if(e.target.closest("#cpResetMonth")){
+      if(CP_CAT) openCatPage(CP_CAT, null);
+      return;
+    }
     var cmb = e.target.closest("#cpBody [data-cat-month]");
     if(cmb && CP_CAT){
       var mk2 = cmb.getAttribute("data-cat-month");
-      openFilterList(monthName(mk2), ENTRIES.filter(function(x){ return x.category === CP_CAT && monthOf(x.date) === mk2; }), null);
+      openCatPage(CP_CAT, CP_MONTH === mk2 ? null : mk2);
       return;
     }
     var ccn = e.target.closest("[data-ccm]");
